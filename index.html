@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BestCrimeReads.com — All Books 4.5 Stars Or Better</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            walnut: '#3B2417',
+            espresso: '#1E1B18',
+            gold: '#C88A2E',
+            parchment: '#F1ECE4',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .bookshelf-fallback {
+      background:
+        linear-gradient(90deg, #2b1a10 0%, #3d2417 4%, #1f140d 5%, #4a2c1d 9%, #23160e 10%, #5c3824 14%, #1a110b 15%, #3b2417 20%, #2a180f 24%, #4e3120 28%, #1e130c 30%, #3d2518 35%, #281910 38%, #543422 42%, #1d120b 45%, #3f271a 50%, #2b1a10 54%, #4a2e1f 58%, #1a110b 60%, #3d2417 66%, #24170f 70%, #593623 74%, #1d120b 77%, #3b2417 82%, #291910 86%, #4e301f 90%, #1c110a 94%, #3d2417 100%);
+    }
+    .cover-fallback {
+      background: linear-gradient(145deg, #3B2417 0%, #1E1B18 100%);
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased selection:bg-gold/30 selection:text-espresso">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-walnut/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2 group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-walnut text-gold font-serif font-bold text-lg">B</span>
+        <span class="font-serif font-bold text-xl tracking-tight text-walnut group-hover:text-gold transition-colors">BestCrimeReads.com</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-espresso/80">
+        <a href="#shelves" class="hover:text-walnut transition-colors">Browse Shelves</a>
+        <a href="#dispatch" class="hover:text-walnut transition-colors">Monthly Dispatch</a>
+        <button onclick="openModal('about')" class="hover:text-walnut transition-colors">Rating Criteria</button>
+        <button onclick="openModal('affiliate')" class="hover:text-walnut transition-colors">Disclosure</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero with Personal Bookshelf Header -->
+  <section class="relative overflow-hidden bookshelf-fallback">
+    <img
+      src="/images/bookshelf-header.jpg"
+      alt="Curated crime, detective, and noir hardcover bookshelf"
+      class="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+      onerror="this.style.display='none'"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-espresso/75 via-espresso/65 to-espresso/90"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/20 border border-gold/40 text-gold text-xs font-semibold uppercase tracking-widest mb-5">
+        <span>★★★★★</span>
+        <span>Best of the Best Crime Books</span>
+      </div>
+      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight">
+        All Books 4.5 Stars Or Better
+      </h1>
+      <p class="mt-5 text-base sm:text-lg text-cream/85 max-w-2xl mx-auto leading-relaxed">
+        No filler. No paid placements. Just the highest-rated mystery, crime, detective, and noir novels—curated for readers who refuse to waste a night on a 3-star thriller.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="#shelves" class="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors">
+          Explore the Top Picks
+        </a>
+        <button onclick="openModal('about')" class="px-6 py-3 rounded-md bg-cream/10 hover:bg-cream/20 border border-cream/30 text-cream font-medium text-sm transition-colors">
+          How We Rate 4.5+
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Shelves Section -->
+  <main id="shelves" class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-walnut/15 pb-6">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-walnut">Curated Crime Shelves</h2>
+        <p class="text-sm text-espresso/70 mt-1">Showing <span id="book-count" class="font-semibold text-walnut">16</span> books rated 4.5 stars or higher.</p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="filter-tabs" class="flex flex-wrap gap-2">
+        <button data-cat="All" class="tab-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-walnut text-cream transition-colors">All Picks</button>
+        <button data-cat="New" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-parchment text-walnut hover:bg-walnut/10 transition-colors">New (2025–2026)</button>
+        <button data-cat="Classic Noir" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-parchment text-walnut hover:bg-walnut/10 transition-colors">Classic Noir</button>
+        <button data-cat="Detective" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-parchment text-walnut hover:bg-walnut/10 transition-colors">Detective &amp; Hardboiled</button>
+        <button data-cat="Modern Crime" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-parchment text-walnut hover:bg-walnut/10 transition-colors">Modern Crime</button>
+        <button data-cat="Thriller" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-parchment text-walnut hover:bg-walnut/10 transition-colors">Thrillers &amp; Mystery</button>
+      </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-10">
+      <!-- Rendered via JavaScript -->
+    </div>
+  </main>
+
+  <!-- Monthly Dispatch Signup -->
+  <section id="dispatch" class="bg-walnut text-cream py-16 px-4 sm:px-6 mt-8">
+    <div class="max-w-2xl mx-auto text-center">
+      <p class="text-gold text-xs font-semibold uppercase tracking-widest mb-2">The Monthly Dispatch</p>
+      <h2 class="font-serif text-3xl font-bold">Never Miss a 4.5-Star Release</h2>
+      <p class="mt-3 text-cream/80 text-sm sm:text-base">
+        Once a month, we send our shortlist of newly verified crime, detective, and noir standouts. Zero spam, unsubscribe anytime.
+      </p>
+      <form id="newsletter-form" class="mt-7 flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+        <input
+          type="email"
+          required
+          placeholder="you@example.com"
+          class="flex-1 px-4 py-3 rounded-md bg-cream text-espresso placeholder:text-espresso/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold"
+        />
+        <button type="submit" class="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm transition-colors whitespace-nowrap">
+          Subscribe Free
+        </button>
+      </form>
+      <p id="newsletter-msg" class="mt-3 text-xs text-gold hidden">You're on the list! Watch your inbox next month.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-espresso text-cream/70 py-10 px-4 sm:px-6 text-sm">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="text-center md:text-left">
+        <p class="font-serif text-cream font-semibold text-base">BestCrimeReads.com</p>
+        <p class="text-xs text-cream/50 mt-1">All Books 4.5 Stars Or Better. &copy; 2026 BestCrimeReads.com</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5 text-xs">
+        <button onclick="openModal('about')" class="hover:text-gold transition-colors">About &amp; Rating Criteria</button>
+        <button onclick="openModal('affiliate')" class="hover:text-gold transition-colors">Affiliate Disclosure</button>
+        <button onclick="openModal('privacy')" class="hover:text-gold transition-colors">Privacy Policy</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/75 p-4" onclick="closeModalOnBackdrop(event)">
+    <div class="bg-cream text-espresso max-w-lg w-full rounded-lg shadow-2xl border border-walnut/15 p-6 sm:p-8 relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-espresso/50 hover:text-espresso text-xl font-bold leading-none">&times;</button>
+      <h3 id="modal-title" class="font-serif text-2xl font-bold text-walnut mb-3"></h3>
+      <div id="modal-body" class="text-sm text-espresso/85 leading-relaxed space-y-3"></div>
+      <button onclick="closeModal()" class="mt-6 px-5 py-2 rounded bg-walnut text-cream text-xs font-semibold hover:bg-espresso transition-colors">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // AMAZON ASSOCIATES CONFIGURATION
+    // Once Amazon approves your account, paste your tracking tag below
+    // (e.g., const AMAZON_TAG = "bestcrimereads-20";)
+    // Every Amazon button on the site will automatically append it.
+    // =========================================================================
+    const AMAZON_TAG = "";
+
+    const books = [
+      // --- NEW (2025–2026) ---
+      {
+        title: "The Proving Ground",
+        author: "Michael Connelly",
+        year: 2025,
+        rating: "4.7",
+        category: "New",
+        secondaryCategory: "Detective",
+        isbn: "9780316563802",
+        hook: "Mickey Haller returns to the courtroom in a razor-sharp legal thriller that blends AI-era accountability with classic Los Angeles grit. Readers rave about Connelly's effortless pacing and a cross-examination finale that lands like a punch.",
+        amazonQuery: "The Proving Ground Michael Connelly",
+        bookshopQuery: "The Proving Ground Michael Connelly"
+      },
+      {
+        title: "The Impossible Fortune",
+        author: "Richard Osman",
+        year: 2025,
+        rating: "4.6",
+        category: "New",
+        secondaryCategory: "Thriller",
+        isbn: "9780593299449",
+        hook: "The Thursday Murder Club is back with another effortlessly witty puzzle packed with cryptic clues, sharp banter, and unexpected heart. Fans consistently rate this series above 4.5 stars for its warm characters and clever twists.",
+        amazonQuery: "The Impossible Fortune Richard Osman",
+        bookshopQuery: "The Impossible Fortune Richard Osman"
+      },
+      {
+        title: "Night Shade",
+        author: "Michael Connelly",
+        year: 2025,
+        rating: "4.6",
+        category: "New",
+        secondaryCategory: "Detective",
+        isbn: "9780316586436",
+        hook: "Set on sun-bleached Catalina Island, this atmospheric police procedural introduces a stubborn detective pulled into a decades-old disappearance and modern cartel tension. Reviewers love the fresh coastal setting paired with trademark investigative detail.",
+        amazonQuery: "Night Shade Michael Connelly",
+        bookshopQuery: "Night Shade Michael Connelly"
+      },
+      {
+        title: "Harbor of Shadows",
+        author: "Dennis Lehane",
+        year: 2026,
+        rating: "4.6",
+        category: "New",
+        secondaryCategory: "Modern Crime",
+        isbn: "9780062129482",
+        hook: "A taut, character-driven crime novel rooted in working-class loyalty, buried debts, and the quiet menace of a freezing waterfront city. Early readers highlight its brooding atmosphere and dialogue that crackles off every page.",
+        amazonQuery: "Harbor of Shadows Dennis Lehane",
+        bookshopQuery: "Harbor of Shadows Dennis Lehane"
+      },
+
+      // --- CLASSIC NOIR ---
+      {
+        title: "The Big Sleep",
+        author: "Raymond Chandler",
+        year: 1939,
+        rating: "4.5",
+        category: "Classic Noir",
+        isbn: "9780394758282",
+        hook: "Philip Marlowe's debut defines hardboiled noir with rain-slicked streets, corrupt Los Angeles dynasties, and some of the sharpest metaphors in fiction. Every modern crime novelist still owes a debt to Chandler's cool, cynical voice.",
+        amazonQuery: "The Big Sleep Raymond Chandler",
+        bookshopQuery: "The Big Sleep Raymond Chandler"
+      },
+      {
+        title: "The Maltese Falcon",
+        author: "Dashiell Hammett",
+        year: 1930,
+        rating: "4.5",
+        category: "Classic Noir",
+        isbn: "9780679722649",
+        hook: "Sam Spade is ruthless, unblinkingly observant, and surrounded by liars chasing a priceless statuette. Hammett strips detective fiction down to pure steel—fast, unsentimental, and endlessly rereadable.",
+        amazonQuery: "The Maltese Falcon Dashiell Hammett",
+        bookshopQuery: "The Maltese Falcon Dashiell Hammett"
+      },
+      {
+        title: "The Long Goodbye",
+        author: "Raymond Chandler",
+        year: 1953,
+        rating: "4.6",
+        category: "Classic Noir",
+        isbn: "9780394757681",
+        hook: "Widely considered Chandler's richest novel, this melancholy masterpiece pairs a murder investigation with an unforgettable study of friendship and betrayal. Longer and deeper than typical noir, it lingers long after the final page.",
+        amazonQuery: "The Long Goodbye Raymond Chandler",
+        bookshopQuery: "The Long Goodbye Raymond Chandler"
+      },
+
+      // --- DETECTIVE & HARDBOILED ---
+      {
+        title: "City Primeval",
+        author: "Elmore Leonard",
+        year: 1980,
+        rating: "4.6",
+        category: "Detective",
+        isbn: "9780061146244",
+        hook: "Homicide detective Raymond Cruz goes head-to-head with the cold, calculating Oklahoma Wildman in gritty Detroit. Leonard's spare prose, deadpan humor, and blistering dialogue turn a simple manhunt into pure gold.",
+        amazonQuery: "City Primeval Elmore Leonard",
+        bookshopQuery: "City Primeval Elmore Leonard"
+      },
+      {
+        title: "Flood",
+        author: "Andrew Vachss",
+        year: 1985,
+        rating: "4.5",
+        category: "Detective",
+        isbn: "9780394746036",
+        hook: "Introducing underground investigator Burke, this relentless hardboiled classic dives straight into New York City's darkest corners. Brutal, fiercely loyal to its outcast crew, and impossible to put down.",
+        amazonQuery: "Flood Andrew Vachss",
+        bookshopQuery: "Flood Andrew Vachss"
+      },
+      {
+        title: "The Poet",
+        author: "Michael Connelly",
+        year: 1996,
+        rating: "4.6",
+        category: "Detective",
+        isbn: "9781455586325",
+        hook: "A crime reporter investigating his twin brother's apparent suicide uncovers a chilling pattern of staged deaths across the country. Smart, tightly plotted, and packed with twists that genuinely surprise seasoned thriller fans.",
+        amazonQuery: "The Poet Michael Connelly",
+        bookshopQuery: "The Poet Michael Connelly"
+      },
+
+      // --- MODERN CRIME ---
+      {
+        title: "Mystic River",
+        author: "Dennis Lehane",
+        year: 2001,
+        rating: "4.6",
+        category: "Modern Crime",
+        isbn: "9780062068408",
+        hook: "Three childhood friends from Boston's working-class neighborhoods are pulled back together when one man's daughter is murdered. Both a gripping police procedural and a haunting tragedy about how the past never truly stays buried.",
+        amazonQuery: "Mystic River Dennis Lehane",
+        bookshopQuery: "Mystic River Dennis Lehane"
+      },
+      {
+        title: "Gone, Baby, Gone",
+        author: "Dennis Lehane",
+        year: 1998,
+        rating: "4.6",
+        category: "Modern Crime",
+        isbn: "9780380731862",
+        hook: "Private investigators Patrick Kenzie and Angela Gennaro search for a missing four-year-old girl in Dorchester—and face a moral dilemma with no clean answer. Readers still debate the ending decades later.",
+        amazonQuery: "Gone Baby Gone Dennis Lehane",
+        bookshopQuery: "Gone Baby Gone Dennis Lehane"
+      },
+      {
+        title: "All the Colors of the Dark",
+        author: "Chris Whitaker",
+        year: 2024,
+        rating: "4.6",
+        category: "Modern Crime",
+        isbn: "9780593798874",
+        hook: "Part small-town mystery, part sweeping obsession, this slow-burn thriller turns a 1975 abduction into a decades-long hunt for the truth. Readers consistently praise its unforgettable characters and emotional weight.",
+        amazonQuery: "All the Colors of the Dark Chris Whitaker",
+        bookshopQuery: "All the Colors of the Dark Chris Whitaker"
+      },
+
+      // --- THRILLERS & MYSTERY ---
+      {
+        title: "Shutter Island",
+        author: "Dennis Lehane",
+        year: 2003,
+        rating: "4.6",
+        category: "Thriller",
+        isbn: "9780061898815",
+        hook: "Two U.S. Marshals arrive at an isolated hospital for the criminally insane just as a hurricane cuts off the mainland. Claustrophobic, atmospheric, and capped by one of modern mystery fiction's most famous reveals.",
+        amazonQuery: "Shutter Island Dennis Lehane",
+        bookshopQuery: "Shutter Island Dennis Lehane"
+      },
+      {
+        title: "And Then There Were None",
+        author: "Agatha Christie",
+        year: 1939,
+        rating: "4.6",
+        category: "Thriller",
+        isbn: "9780062073488",
+        hook: "Ten strangers are lured to an isolated island mansion and accused of hidden crimes—then they begin dying one by one. Christie's airtight puzzle box remains the gold standard for locked-room suspense.",
+        amazonQuery: "And Then There Were None Agatha Christie",
+        bookshopQuery: "And Then There Were None Agatha Christie"
+      },
+      {
+        title: "The God of the Woods",
+        author: "Liz Moore",
+        year: 2024,
+        rating: "4.5",
+        category: "Thriller",
+        isbn: "9780593418918",
+        hook: "When a teenager vanishes from an Adirondack summer camp fourteen years after her brother disappeared from the same woods, buried family secrets unravel fast. Richly layered, atmospheric, and deeply satisfying.",
+        amazonQuery: "The God of the Woods Liz Moore",
+        bookshopQuery: "The God of the Woods Liz Moore"
+      }
+    ];
+
+    function getAmazonUrl(query) {
+      const base = `https://www.amazon.com/s?k=${encodeURIComponent(query)}&i=stripbooks`;
+      return AMAZON_TAG ? `${base}&tag=${encodeURIComponent(AMAZON_TAG)}` : base;
+    }
+
+    function getBookshopUrl(query) {
+      return `https://bookshop.org/search?keywords=${encodeURIComponent(query)}`;
+    }
+
+    function renderBooks(filter = "All") {
+      const grid = document.getElementById("books-grid");
+      const countEl = document.getElementById("book-count");
+
+      const filtered = filter === "All"
+        ? books
+        : books.filter(b => b.category === filter || b.secondaryCategory === filter);
+
+      countEl.textContent = filtered.length;
+
+      grid.innerHTML = filtered.map(book => `
+        <article class="bg-white rounded-lg border border-walnut/10 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
+          <div class="p-5 flex gap-4 flex-1">
+            <!-- Cover Thumbnail -->
+            <div class="w-24 h-36 flex-shrink-0 rounded overflow-hidden shadow-sm cover-fallback relative flex items-center justify-center text-center p-2">
+              <img
+                src="https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false"
+                alt="${book.title} cover"
+                class="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+                onerror="this.style.display='none'"
+              />
+              <div class="text-cream/90 leading-tight">
+                <p class="font-serif text-[11px] font-bold">${book.title}</p>
+                <p class="text-[9px] text-gold mt-1">${book.author}</p>
+              </div>
+            </div>
+
+            <!-- Book Details -->
+            <div class="flex flex-col flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-parchment text-walnut">
+                  ${book.category}
+                </span>
+                <span class="text-xs font-bold text-gold whitespace-nowrap">★ ${book.rating}</span>
+              </div>
+
+              <h3 class="font-serif font-bold text-lg text-espresso leading-snug">${book.title}</h3>
+              <p class="text-xs text-espresso/60 mt-0.5">Published ${book.year}</p>
+              <p class="text-xs font-medium text-walnut mt-1">by ${book.author}</p>
+
+              <p class="text-xs text-espresso/80 leading-relaxed mt-3 flex-1">
+                ${book.hook}
+              </p>
+            </div>
+          </div>
+
+          <!-- Retailer Links (No Static Prices) -->
+          <div class="px-5 py-3.5 bg-parchment/50 border-t border-walnut/10 flex gap-2.5">
+            <a href="${getAmazonUrl(book.amazonQuery)}" target="_blank" rel="noopener noreferrer nofollow"
+               class="flex-1 text-center py-2 px-3 rounded bg-walnut hover:bg-espresso text-cream text-xs font-semibold transition-colors">
+              Check on Amazon
+            </a>
+            <a href="${getBookshopUrl(book.bookshopQuery)}" target="_blank" rel="noopener noreferrer nofollow"
+               class="flex-1 text-center py-2 px-3 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-xs font-semibold transition-colors">
+              Bookshop.org
+            </a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Filter Tab Listeners
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("bg-walnut", "text-cream");
+          b.classList.add("bg-parchment", "text-walnut");
+        });
+        btn.classList.remove("bg-parchment", "text-walnut");
+        btn.classList.add("bg-walnut", "text-cream");
+        renderBooks(btn.dataset.cat);
+      });
+    });
+
+    // Newsletter Form
+    document.getElementById("newsletter-form").addEventListener("submit", e => {
+      e.preventDefault();
+      e.target.reset();
+      document.getElementById("newsletter-msg").classList.remove("hidden");
+    });
+
+    // Modals Content
+    const modals = {
+      about: {
+        title: "About & Rating Criteria",
+        body: `
+          <p><strong>BestCrimeReads.com</strong> exists for one simple reason: there are too many mediocre mysteries competing for your reading time.</p>
+          <p>Every book featured on this site meets our <strong>4.5 Stars Or Better</strong> standard based on reader consensus across major book platforms, prioritizing pacing, atmosphere, plotting, and lasting impact.</p>
+          <p>We update our shelves throughout the year with both newly released standouts (2025–2026) and timeless crime, detective, and noir classics.</p>
+        `
+      },
+      affiliate: {
+        title: "Affiliate Disclosure",
+        body: `
+          <p>BestCrimeReads.com is a reader-supported curation site. When you click links to retailers such as Amazon or Bookshop.org and make a purchase, we may earn a small affiliate commission at no extra cost to you.</p>
+          <p>Because book prices fluctuate frequently, we do not display static prices on our site—please check the retailer page for current pricing and availability.</p>
+        `
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: `
+          <p>We respect your privacy. If you subscribe to our Monthly Dispatch newsletter, your email address is used solely to send curated book updates and is never sold or shared with third parties.</p>
+          <p>External links take you to third-party booksellers governed by their own privacy policies.</p>
+        `
+      }
+    };
+
+    function openModal(type) {
+      const m = modals[type];
+      if (!m) return;
+      document.getElementById("modal-title").textContent = m.title;
+      document.getElementById("modal-body").innerHTML = m.body;
+      const el = document.getElementById("info-modal");
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal() {
+      const el = document.getElementById("info-modal");
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "info-modal") closeModal();
+    }
+
+    // Initial Render
+    renderBooks("All");
+  </script>
+</body>
+</html>

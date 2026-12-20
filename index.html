@@ -68,24 +68,26 @@
     />
     <div class="absolute inset-0 bg-gradient-to-b from-espresso/40 via-espresso/30 to-espresso/60"></div>
 
-    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-espresso/70 border border-gold/60 text-gold text-xs font-semibold uppercase tracking-widest mb-5 hero-copy-shadow">
-        <span>★★★★★</span>
-        <span>Best of the Best Crime Books</span>
-      </div>
-      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight drop-shadow-md hero-copy-shadow">
-        All Books 4.5 Stars Or Better
-      </h1>
-      <p class="mt-5 text-base sm:text-lg text-cream max-w-2xl mx-auto leading-relaxed hero-copy-shadow">
-        No filler. No paid placements. Just the highest-rated mystery, crime, detective, and noir novels—curated for readers who refuse to waste a night on a 3-star thriller.
-      </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="#shelves" class="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors">
-          Explore the Top Picks
-        </a>
-        <button onclick="openModal('about')" class="px-6 py-3 rounded-md bg-espresso/45 hover:bg-espresso/60 border border-cream/40 text-cream font-medium text-sm transition-colors">
-          How We Rate 4.5+
-        </button>
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+      <div class="mx-auto max-w-3xl rounded-2xl bg-espresso/60 backdrop-blur-[2px] border border-cream/15 shadow-xl px-5 py-8 sm:px-10 sm:py-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 rounded-full bg-espresso/70 border border-gold/60 text-gold text-[10px] sm:text-xs font-semibold uppercase tracking-widest mb-5 hero-copy-shadow whitespace-nowrap">
+          <span>★★★★★</span>
+          <span>Best of the Best Crime Books</span>
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight drop-shadow-md hero-copy-shadow">
+          All Books 4.5 Stars Or Better
+        </h1>
+        <p class="mt-5 text-base sm:text-lg text-cream max-w-2xl mx-auto leading-relaxed hero-copy-shadow">
+          No filler. No paid placements. Just the highest-rated mystery, crime, detective, and noir novels—curated for readers who refuse to waste a night on a 3-star thriller.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="#shelves" class="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors">
+            Explore the Top Picks
+          </a>
+          <button onclick="openModal('about')" class="px-6 py-3 rounded-md bg-espresso/45 hover:bg-espresso/60 border border-cream/40 text-cream font-medium text-sm transition-colors">
+            How We Rate 4.5+
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -168,12 +170,38 @@
     // AMAZON ASSOCIATES CONFIGURATION
     // Once Amazon approves your account, paste your tracking tag below
     // (e.g., const AMAZON_TAG = "bestcrimereads-20";)
-    // Every Amazon button on the site will automatically append it.
+    // Every Amazon and Audible button on the site will automatically append it.
     // =========================================================================
     const AMAZON_TAG = "";
 
     const books = [
       // --- NEW (2025–2026) ---
+      {
+        title: "The Hollow",
+        author: "Michael Connelly",
+        year: 2026,
+        rating: "4.6",
+        category: "New",
+        secondaryCategory: "Detective",
+        isbn: "9780316563857",
+        coverUrl: "https://images.booksense.com/images/857/563/9780316563857.jpg",
+        hook: "Retired LAPD detective Harry Bosch confronts the darkest chapter of his own past when a lawsuit over a notorious youth facility drags up buried secrets from his childhood. Connelly delivers his trademark procedural rigor with deeply personal stakes.",
+        amazonQuery: "The Hollow Michael Connelly",
+        bookshopQuery: "The Hollow Michael Connelly"
+      },
+      {
+        title: "The Secrets We Hide",
+        author: "Karin Slaughter",
+        year: 2026,
+        rating: "4.5",
+        category: "New",
+        secondaryCategory: "Modern Crime",
+        isbn: "9780063458789",
+        coverUrl: "https://images.booksense.com/images/789/458/9780063458789.jpg",
+        hook: "In the small Georgia town of North Falls, Sheriff Emmy Clifton and her sister, former federal agent Jude Archer, respond to gunshots on a quiet residential street and uncover a web of buried local secrets. Unrelenting tension and sharp small-town crime writing earned it an Amazon Best Books of 2026 nod.",
+        amazonQuery: "The Secrets We Hide Karin Slaughter",
+        bookshopQuery: "The Secrets We Hide Karin Slaughter"
+      },
       {
         title: "The Proving Ground",
         author: "Michael Connelly",
@@ -181,7 +209,8 @@
         rating: "4.7",
         category: "New",
         secondaryCategory: "Detective",
-        isbn: "9780316563802",
+        isbn: "9780316563833",
+        coverUrl: "https://images.booksense.com/images/833/563/9780316563833.jpg",
         hook: "Mickey Haller returns to the courtroom in a razor-sharp legal thriller that blends AI-era accountability with classic Los Angeles grit. Readers rave about Connelly's effortless pacing and a cross-examination finale that lands like a punch.",
         amazonQuery: "The Proving Ground Michael Connelly",
         bookshopQuery: "The Proving Ground Michael Connelly"
@@ -193,34 +222,11 @@
         rating: "4.6",
         category: "New",
         secondaryCategory: "Thriller",
-        isbn: "9780593299449",
+        isbn: "9780593653258",
+        coverUrl: "https://images.booksense.com/images/258/653/9780593653258.jpg",
         hook: "The Thursday Murder Club is back with another effortlessly witty puzzle packed with cryptic clues, sharp banter, and unexpected heart. Fans consistently rate this series above 4.5 stars for its warm characters and clever twists.",
         amazonQuery: "The Impossible Fortune Richard Osman",
         bookshopQuery: "The Impossible Fortune Richard Osman"
-      },
-      {
-        title: "Night Shade",
-        author: "Michael Connelly",
-        year: 2025,
-        rating: "4.6",
-        category: "New",
-        secondaryCategory: "Detective",
-        isbn: "9780316586436",
-        hook: "Set on sun-bleached Catalina Island, this atmospheric police procedural introduces a stubborn detective pulled into a decades-old disappearance and modern cartel tension. Reviewers love the fresh coastal setting paired with trademark investigative detail.",
-        amazonQuery: "Night Shade Michael Connelly",
-        bookshopQuery: "Night Shade Michael Connelly"
-      },
-      {
-        title: "Harbor of Shadows",
-        author: "Dennis Lehane",
-        year: 2026,
-        rating: "4.6",
-        category: "New",
-        secondaryCategory: "Modern Crime",
-        isbn: "9780062129482",
-        hook: "A taut, character-driven crime novel rooted in working-class loyalty, buried debts, and the quiet menace of a freezing waterfront city. Early readers highlight its brooding atmosphere and dialogue that crackles off every page.",
-        amazonQuery: "Harbor of Shadows Dennis Lehane",
-        bookshopQuery: "Harbor of Shadows Dennis Lehane"
       },
 
       // --- CLASSIC NOIR ---
@@ -231,6 +237,7 @@
         rating: "4.5",
         category: "Classic Noir",
         isbn: "9780394758282",
+        coverUrl: "https://covers.openlibrary.org/b/isbn/9780394758282-L.jpg?default=false",
         hook: "Philip Marlowe's debut defines hardboiled noir with rain-slicked streets, corrupt Los Angeles dynasties, and some of the sharpest metaphors in fiction. Every modern crime novelist still owes a debt to Chandler's cool, cynical voice.",
         amazonQuery: "The Big Sleep Raymond Chandler",
         bookshopQuery: "The Big Sleep Raymond Chandler"
@@ -242,6 +249,7 @@
         rating: "4.5",
         category: "Classic Noir",
         isbn: "9780679722649",
+        coverUrl: "https://covers.openlibrary.org/b/isbn/9780679722649-L.jpg?default=false",
         hook: "Sam Spade is ruthless, unblinkingly observant, and surrounded by liars chasing a priceless statuette. Hammett strips detective fiction down to pure steel—fast, unsentimental, and endlessly rereadable.",
         amazonQuery: "The Maltese Falcon Dashiell Hammett",
         bookshopQuery: "The Maltese Falcon Dashiell Hammett"
@@ -253,6 +261,7 @@
         rating: "4.6",
         category: "Classic Noir",
         isbn: "9780394757681",
+        coverUrl: "https://covers.openlibrary.org/b/isbn/9780394757681-L.jpg?default=false",
         hook: "Widely considered Chandler's richest novel, this melancholy masterpiece pairs a murder investigation with an unforgettable study of friendship and betrayal. Longer and deeper than typical noir, it lingers long after the final page.",
         amazonQuery: "The Long Goodbye Raymond Chandler",
         bookshopQuery: "The Long Goodbye Raymond Chandler"
@@ -266,6 +275,7 @@
         rating: "4.6",
         category: "Detective",
         isbn: "9780061146244",
+        coverUrl: "https://covers.openlibrary.org/b/id/12591106-L.jpg",
         hook: "Homicide detective Raymond Cruz goes head-to-head with the cold, calculating Oklahoma Wildman in gritty Detroit. Leonard's spare prose, deadpan humor, and blistering dialogue turn a simple manhunt into pure gold.",
         amazonQuery: "City Primeval Elmore Leonard",
         bookshopQuery: "City Primeval Elmore Leonard"
@@ -277,6 +287,7 @@
         rating: "4.5",
         category: "Detective",
         isbn: "9780394746036",
+        coverUrl: "https://covers.openlibrary.org/b/id/421934-L.jpg",
         hook: "Introducing underground investigator Burke, this relentless hardboiled classic dives straight into New York City's darkest corners. Brutal, fiercely loyal to its outcast crew, and impossible to put down.",
         amazonQuery: "Flood Andrew Vachss",
         bookshopQuery: "Flood Andrew Vachss"
@@ -288,6 +299,7 @@
         rating: "4.6",
         category: "Detective",
         isbn: "9781455586325",
+        coverUrl: "https://covers.openlibrary.org/b/id/10217177-L.jpg",
         hook: "A crime reporter investigating his twin brother's apparent suicide uncovers a chilling pattern of staged deaths across the country. Smart, tightly plotted, and packed with twists that genuinely surprise seasoned thriller fans.",
         amazonQuery: "The Poet Michael Connelly",
         bookshopQuery: "The Poet Michael Connelly"
@@ -301,6 +313,7 @@
         rating: "4.6",
         category: "Modern Crime",
         isbn: "9780062068408",
+        coverUrl: "https://covers.openlibrary.org/b/isbn/9780062068408-L.jpg?default=false",
         hook: "Three childhood friends from Boston's working-class neighborhoods are pulled back together when one man's daughter is murdered. Both a gripping police procedural and a haunting tragedy about how the past never truly stays buried.",
         amazonQuery: "Mystic River Dennis Lehane",
         bookshopQuery: "Mystic River Dennis Lehane"
@@ -311,7 +324,8 @@
         year: 1998,
         rating: "4.6",
         category: "Modern Crime",
-        isbn: "9780380731862",
+        isbn: "9780061336218",
+        coverUrl: "https://images.booksense.com/images/218/336/9780061336218.jpg",
         hook: "Private investigators Patrick Kenzie and Angela Gennaro search for a missing four-year-old girl in Dorchester—and face a moral dilemma with no clean answer. Readers still debate the ending decades later.",
         amazonQuery: "Gone Baby Gone Dennis Lehane",
         bookshopQuery: "Gone Baby Gone Dennis Lehane"
@@ -323,6 +337,7 @@
         rating: "4.6",
         category: "Modern Crime",
         isbn: "9780593798874",
+        coverUrl: "https://covers.openlibrary.org/b/isbn/9780593798874-L.jpg?default=false",
         hook: "Part small-town mystery, part sweeping obsession, this slow-burn thriller turns a 1975 abduction into a decades-long hunt for the truth. Readers consistently praise its unforgettable characters and emotional weight.",
         amazonQuery: "All the Colors of the Dark Chris Whitaker",
         bookshopQuery: "All the Colors of the Dark Chris Whitaker"
@@ -336,6 +351,7 @@
         rating: "4.6",
         category: "Thriller",
         isbn: "9780061898815",
+        coverUrl: "https://images.booksense.com/images/815/898/9780061898815.jpg",
         hook: "Two U.S. Marshals arrive at an isolated hospital for the criminally insane just as a hurricane cuts off the mainland. Claustrophobic, atmospheric, and capped by one of modern mystery fiction's most famous reveals.",
         amazonQuery: "Shutter Island Dennis Lehane",
         bookshopQuery: "Shutter Island Dennis Lehane"
@@ -347,6 +363,7 @@
         rating: "4.6",
         category: "Thriller",
         isbn: "9780062073488",
+        coverUrl: "https://images.booksense.com/images/488/073/9780062073488.jpg",
         hook: "Ten strangers are lured to an isolated island mansion and accused of hidden crimes—then they begin dying one by one. Christie's airtight puzzle box remains the gold standard for locked-room suspense.",
         amazonQuery: "And Then There Were None Agatha Christie",
         bookshopQuery: "And Then There Were None Agatha Christie"
@@ -358,6 +375,7 @@
         rating: "4.5",
         category: "Thriller",
         isbn: "9780593418918",
+        coverUrl: "https://covers.openlibrary.org/b/isbn/9780593418918-L.jpg?default=false",
         hook: "When a teenager vanishes from an Adirondack summer camp fourteen years after her brother disappeared from the same woods, buried family secrets unravel fast. Richly layered, atmospheric, and deeply satisfying.",
         amazonQuery: "The God of the Woods Liz Moore",
         bookshopQuery: "The God of the Woods Liz Moore"
@@ -366,6 +384,11 @@
 
     function getAmazonUrl(query) {
       const base = `https://www.amazon.com/s?k=${encodeURIComponent(query)}&i=stripbooks`;
+      return AMAZON_TAG ? `${base}&tag=${encodeURIComponent(AMAZON_TAG)}` : base;
+    }
+
+    function getAudibleUrl(query) {
+      const base = `https://www.amazon.com/s?k=${encodeURIComponent(query)}&i=audible`;
       return AMAZON_TAG ? `${base}&tag=${encodeURIComponent(AMAZON_TAG)}` : base;
     }
 
@@ -389,7 +412,7 @@
             <!-- Cover Thumbnail -->
             <div class="w-24 h-36 flex-shrink-0 rounded overflow-hidden shadow-sm cover-fallback relative flex items-center justify-center text-center p-2">
               <img
-                src="https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false"
+                src="${book.coverUrl}"
                 alt="${book.title} cover"
                 class="absolute inset-0 w-full h-full object-cover"
                 loading="lazy"
@@ -421,13 +444,17 @@
           </div>
 
           <!-- Retailer Links (No Static Prices) -->
-          <div class="px-5 py-3.5 bg-parchment/50 border-t border-walnut/10 flex gap-2.5">
+          <div class="px-4 sm:px-5 py-3.5 bg-parchment/50 border-t border-walnut/10 grid grid-cols-3 gap-1.5 sm:gap-2">
             <a href="${getAmazonUrl(book.amazonQuery)}" target="_blank" rel="noopener noreferrer nofollow"
-               class="flex-1 text-center py-2 px-3 rounded bg-walnut hover:bg-espresso text-cream text-xs font-semibold transition-colors">
-              Check on Amazon
+               class="text-center py-2 px-1.5 sm:px-2 rounded bg-walnut hover:bg-espresso text-cream text-[11px] sm:text-xs font-semibold transition-colors">
+              Amazon
+            </a>
+            <a href="${getAudibleUrl(book.amazonQuery)}" target="_blank" rel="noopener noreferrer nofollow"
+               class="text-center py-2 px-1.5 sm:px-2 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-[11px] sm:text-xs font-semibold transition-colors">
+              Audible
             </a>
             <a href="${getBookshopUrl(book.bookshopQuery)}" target="_blank" rel="noopener noreferrer nofollow"
-               class="flex-1 text-center py-2 px-3 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-xs font-semibold transition-colors">
+               class="text-center py-2 px-1.5 sm:px-2 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-[11px] sm:text-xs font-semibold transition-colors">
               Bookshop.org
             </a>
           </div>
@@ -468,7 +495,7 @@
       affiliate: {
         title: "Affiliate Disclosure",
         body: `
-          <p>BestCrimeReads.com is a reader-supported curation site. When you click links to retailers such as Amazon or Bookshop.org and make a purchase, we may earn a small affiliate commission at no extra cost to you.</p>
+          <p>BestCrimeReads.com is a reader-supported curation site. When you click links to retailers such as Amazon, Audible, or Bookshop.org and make a purchase, we may earn a small affiliate commission at no extra cost to you.</p>
           <p>Because book prices fluctuate frequently, we do not display static prices on our site—please check the retailer page for current pricing and availability.</p>
         `
       },

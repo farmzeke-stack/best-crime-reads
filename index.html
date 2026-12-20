@@ -35,6 +35,9 @@
     .cover-fallback {
       background: linear-gradient(145deg, #3B2417 0%, #1E1B18 100%);
     }
+    .hero-copy-shadow {
+      text-shadow: 0 1px 2px rgba(30, 27, 24, 0.9), 0 4px 18px rgba(30, 27, 24, 0.75);
+    }
   </style>
 </head>
 <body class="bg-cream text-espresso font-sans antialiased selection:bg-gold/30 selection:text-espresso">
@@ -60,27 +63,27 @@
     <img
       src="/images/bookshelf-header.jpg"
       alt="Curated crime, detective, and noir hardcover bookshelf"
-      class="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+      class="absolute inset-0 w-full h-full object-cover object-center opacity-95"
       onerror="this.style.display='none'"
     />
-    <div class="absolute inset-0 bg-gradient-to-b from-espresso/75 via-espresso/65 to-espresso/90"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-espresso/40 via-espresso/30 to-espresso/60"></div>
 
     <div class="relative max-w-4xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/20 border border-gold/40 text-gold text-xs font-semibold uppercase tracking-widest mb-5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-espresso/70 border border-gold/60 text-gold text-xs font-semibold uppercase tracking-widest mb-5 hero-copy-shadow">
         <span>★★★★★</span>
         <span>Best of the Best Crime Books</span>
       </div>
-      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight">
+      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight drop-shadow-md hero-copy-shadow">
         All Books 4.5 Stars Or Better
       </h1>
-      <p class="mt-5 text-base sm:text-lg text-cream/85 max-w-2xl mx-auto leading-relaxed">
+      <p class="mt-5 text-base sm:text-lg text-cream max-w-2xl mx-auto leading-relaxed hero-copy-shadow">
         No filler. No paid placements. Just the highest-rated mystery, crime, detective, and noir novels—curated for readers who refuse to waste a night on a 3-star thriller.
       </p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href="#shelves" class="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors">
           Explore the Top Picks
         </a>
-        <button onclick="openModal('about')" class="px-6 py-3 rounded-md bg-cream/10 hover:bg-cream/20 border border-cream/30 text-cream font-medium text-sm transition-colors">
+        <button onclick="openModal('about')" class="px-6 py-3 rounded-md bg-espresso/45 hover:bg-espresso/60 border border-cream/40 text-cream font-medium text-sm transition-colors">
           How We Rate 4.5+
         </button>
       </div>

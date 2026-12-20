@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf8f5;
+  --color-walnut: #3b2417;
+  --color-espresso: #1e1b18;
+  --color-gold: #c88a2e;
+  --color-parchment: #f1ece4;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: Inter, system-ui, sans-serif;
+}
+
+.bookshelf-fallback {
+  background:
+    linear-gradient(90deg, #2b1a10 0%, #3d2417 4%, #1f140d 5%, #4a2c1d 9%, #23160e 10%, #5c3824 14%, #1a110b 15%, #3b2417 20%, #2a180f 24%, #4e3120 28%, #1e130c 30%, #3d2518 35%, #281910 38%, #543422 42%, #1d120b 45%, #3f271a 50%, #2b1a10 54%, #4a2e1f 58%, #1a110b 60%, #3d2417 66%, #24170f 70%, #593623 74%, #1d120b 77%, #3b2417 82%, #291910 86%, #4e301f 90%, #1c110a 94%, #3d2417 100%);
+}
+
+.cover-fallback {
+  background: linear-gradient(145deg, #3b2417 0%, #1e1b18 100%);
+}
+
+.hero-copy-shadow {
+  text-shadow: 0 1px 2px rgba(30, 27, 24, 0.9), 0 4px 18px rgba(30, 27, 24, 0.75);
+}

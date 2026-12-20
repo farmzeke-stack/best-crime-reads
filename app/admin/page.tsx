@@ -4,9 +4,20 @@ import { getSessionUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const user = await getSessionUser();
   if (!user) redirect("/?signin=1");
   if (!user.isAdmin) redirect("/");
-  return <AdminApp adminName={user.name || user.email} />;
+  const params = await searchParams;
+  const editId = Number(params.edit);
+  return (
+    <AdminApp
+      adminName={user.name || user.email}
+      initialEditId={Number.isInteger(editId) && editId > 0 ? editId : null}
+    />
+  );
 }

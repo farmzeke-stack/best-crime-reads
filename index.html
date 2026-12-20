@@ -153,14 +153,18 @@
       <div class="flex flex-wrap justify-center gap-5 text-xs">
         <button onclick="openModal('about')" class="hover:text-gold transition-colors">About &amp; Rating Criteria</button>
         <button onclick="openModal('affiliate')" class="hover:text-gold transition-colors">Affiliate Disclosure</button>
-        <button onclick="openModal('privacy')" class="hover:text-gold transition-colors">Privacy Policy</button>
+        <a href="/privacy.html" class="hover:text-gold transition-colors">Privacy Policy</a>
       </div>
+    </div>
+    <div class="max-w-6xl mx-auto mt-6 pt-5 border-t border-cream/10 text-center md:text-left">
+      <p class="text-xs text-cream/85 leading-relaxed">As an Amazon Associate I earn from qualifying purchases.</p>
+      <p class="text-xs text-cream/60 mt-1 leading-relaxed">BestCrimeReads also participates in the Bookshop.org affiliate program.</p>
     </div>
   </footer>
 
   <!-- Modal -->
   <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/75 p-4" onclick="closeModalOnBackdrop(event)">
-    <div class="bg-cream text-espresso max-w-lg w-full rounded-lg shadow-2xl border border-walnut/15 p-6 sm:p-8 relative">
+    <div class="bg-cream text-espresso max-w-lg w-full rounded-lg shadow-2xl border border-walnut/15 p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
       <button onclick="closeModal()" class="absolute top-4 right-4 text-espresso/50 hover:text-espresso text-xl font-bold leading-none">&times;</button>
       <h3 id="modal-title" class="font-serif text-2xl font-bold text-walnut mb-3"></h3>
       <div id="modal-body" class="text-sm text-espresso/85 leading-relaxed space-y-3"></div>
@@ -771,15 +775,21 @@
       affiliate: {
         title: "Affiliate Disclosure",
         body: `
+          <p>As an Amazon Associate I earn from qualifying purchases.</p>
           <p>BestCrimeReads.com is a reader-supported curation site. When you click links to retailers such as Amazon, Audible, or Bookshop.org and make a purchase, we may earn a small affiliate commission at no extra cost to you.</p>
+          <p>BestCrimeReads also participates in the Bookshop.org affiliate program.</p>
           <p>Because book prices fluctuate frequently, we do not display static prices on our site—please check the retailer page for current pricing and availability.</p>
         `
       },
       privacy: {
         title: "Privacy Policy",
         body: `
-          <p>We respect your privacy. If you subscribe to our Monthly Dispatch newsletter, your email address is used solely to send curated book updates and is never sold or shared with third parties.</p>
-          <p>External links take you to third-party booksellers governed by their own privacy policies.</p>
+          <p><strong>Effective / Last Updated:</strong> December 20, 2026</p>
+          <p>BestCrimeReads.com respects your privacy. This Privacy Policy explains what information we collect, how we use it, and how third-party services may process information when you visit this site. A dedicated copy of this policy is also available at <a href="/privacy.html" class="text-walnut underline hover:text-gold">/privacy.html</a>.</p>
+          <p><strong>Affiliate Links &amp; Third-Party Cookies:</strong> BestCrimeReads.com participates in affiliate programs, including the Amazon Services LLC Associates Program (covering Amazon and Audible links) and the Bookshop.org Affiliate Program. When visitors click outbound affiliate links, those third-party retailers may use cookies or similar tracking technologies to record referrals and credit qualifying purchases. Their own privacy policies govern any data collected on their sites.</p>
+          <p><strong>Newsletter / Voluntary Information:</strong> If a visitor subscribes to the Monthly Dispatch newsletter, their email is used only to send curated book updates and is never sold or shared with third parties. Visitors can unsubscribe or request removal at any time.</p>
+          <p><strong>Basic Server &amp; Hosting Logs:</strong> Standard technical data (such as IP address, browser type, and referring pages) may be processed by our web host (Vercel) for security, reliability, and basic site delivery.</p>
+          <p><strong>Third-Party Content &amp; External Links:</strong> Book cover images and outbound links connect to third-party domains governed by their own privacy practices.</p>
         `
       }
     };

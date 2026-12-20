@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { SHELF_CATEGORIES, shelfCategoryLabel } from "@/lib/categories";
 import type { Book, SiteSettings } from "@/lib/types";
 
 type Suggestion = {
@@ -13,7 +14,47 @@ type Suggestion = {
   createdAt: string;
 };
 
-export function AdminApp({ adminName }: { adminName: string }) {
+type BookDraft = {
+  title: string;
+  author: string;
+  series: string;
+  category: string;
+  rating: string;
+  year: string;
+  hook: string;
+  coverUrl: string;
+  amazonQuery: string;
+  bookshopQuery: string;
+  isLatestBatch: boolean;
+  batchLabel: string;
+  sortPosition: string;
+};
+
+function draftFromBook(book: Book): BookDraft {
+  return {
+    title: book.title,
+    author: book.author,
+    series: book.series || "",
+    category: book.category,
+    rating: String(book.rating),
+    year: String(book.year),
+    hook: book.hook,
+    coverUrl: book.coverUrl,
+    amazonQuery: book.amazonQuery,
+    bookshopQuery: book.bookshopQuery,
+    isLatestBatch: book.isLatestBatch,
+    batchLabel: book.batchLabel || "",
+    sortPosition: String(book.sortPosition ?? 0),
+  };
+}
+
+export function AdminApp({
+  adminName,
+  initialEditId,
+}: {
+  adminName: string;
+  initialEditId: number | null;
+}) {
   const [books, setBooks] = useState<Book[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -21,7 +62,26 @@ export function AdminApp({ adminName }: { adminName: string }) {
   const [resendConfigured, setResendConfigured] = useState(false);
   const [message, setMessage] = useState("");
   const [previewHtml, setPreviewHtml] = useState("");
+  const [manageQuery, setManageQuery] = useState("");
+  const [manageCategory, setManageCategory] = useState("All");
+  const [editingBook, setEditingBook] = useState<Book | null>(null);
+  const [editDraft, setEditDraft] = useState<BookDraft | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [pendingEditId, setPendingEditId] = useState<number | null>(initialEditId);
   const latest = books.filter((book) => book.isLatestBatch);
+
+  const managedBooks = useMemo(() => {
+    const q = manageQuery.trim().toLowerCase();
+    return books.filter((book) => {
+      if (manageCategory !== "All" && book.category !== manageCategory) return false;
+      if (!q) return true;
+      const hay = [book.title, book.author, book.series, book.category, book.secondaryCategory]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [books, manageQuery, manageCategory]);
 
   async function load() {
     const [booksRes, suggestionsRes, settingsRes, updateRes] = await Promise.all([
@@ -44,6 +104,32 @@ export function AdminApp({ adminName }: { adminName: string }) {
   useEffect(() => {
     load().catch(() => setMessage("Unable to load admin data."));
   }, []);
+
+  useEffect(() => {
+    if (!pendingEditId || books.length === 0) return;
+    const match = books.find((book) => book.id === pendingEditId);
+    if (match) {
+      setEditingBook(match);
+      setEditDraft(draftFromBook(match));
+    } else {
+      setMessage("That book could not be found.");
+    }
+    setPendingEditId(null);
+  }, [books, pendingEditId]);
+
+  function openEditor(book: Book) {
+    setEditingBook(book);
+    setEditDraft(draftFromBook(book));
+  }
+
+  function closeEditor() {
+    setEditingBook(null);
+    setEditDraft(null);
+    setSavingEdit(false);
+    if (typeof window !== "undefined" && window.location.search.includes("edit=")) {
+      window.history.replaceState({}, "", "/admin");
+    }
+  }
 
   async function shuffle() {
     const response = await fetch("/api/admin/shuffle", { method: "POST" });
@@ -81,6 +167,40 @@ export function AdminApp({ adminName }: { adminName: string }) {
     }
   }
 
+  async function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingBook || !editDraft) return;
+    setSavingEdit(true);
+    const response = await fetch(`/api/admin/books/${editingBook.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: editDraft.title,
+        author: editDraft.author,
+        series: editDraft.series,
+        category: editDraft.category,
+        rating: Number(editDraft.rating),
+        year: Number(editDraft.year),
+        hook: editDraft.hook,
+        coverUrl: editDraft.coverUrl,
+        amazonQuery: editDraft.amazonQuery,
+        bookshopQuery: editDraft.bookshopQuery,
+        isLatestBatch: editDraft.isLatestBatch,
+        batchLabel: editDraft.batchLabel,
+        sortPosition: Number(editDraft.sortPosition),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    setSavingEdit(false);
+    if (!response.ok) {
+      setMessage(data.error || "Unable to save this book.");
+      return;
+    }
+    setMessage(`Saved “${data.book?.title || editDraft.title}”.`);
+    closeEditor();
+    await load();
+  }
+
   async function toggleLatest(book: Book) {
     await fetch("/api/admin/books", {
       method: "PATCH",
@@ -97,6 +217,7 @@ export function AdminApp({ adminName }: { adminName: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id }),
     });
+    if (editingBook?.id === id) closeEditor();
     await load();
   }
 
@@ -172,11 +293,20 @@ export function AdminApp({ adminName }: { adminName: string }) {
             <input name="title" required placeholder="Title" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="author" required placeholder="Author" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="series" placeholder="Series (optional)" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
-            <input name="category" required placeholder="Category" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
+            <select name="category" required defaultValue="" className="px-3 py-2 rounded border border-walnut/15 text-sm bg-white">
+              <option value="" disabled>
+                Category
+              </option>
+              {SHELF_CATEGORIES.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
             <input name="rating" required type="number" min="4.5" max="5" step="0.01" placeholder="Rating (4.5+)" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="year" required type="number" placeholder="Year" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="coverUrl" required placeholder="Cover URL" className="sm:col-span-2 px-3 py-2 rounded border border-walnut/15 text-sm" />
-            <input name="amazonQuery" placeholder="Amazon query" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
+            <input name="amazonQuery" placeholder="Amazon / Audible query" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="bookshopQuery" placeholder="Bookshop query" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <textarea name="hook" required placeholder="Hook / description" className="sm:col-span-2 px-3 py-2 rounded border border-walnut/15 text-sm min-h-24" />
             <label className="text-sm flex items-center gap-2">
@@ -192,17 +322,53 @@ export function AdminApp({ adminName }: { adminName: string }) {
         </section>
 
         <section className="bg-white rounded-lg border border-walnut/10 p-6">
-          <h2 className="font-serif text-2xl font-bold text-walnut mb-3">Current Shelves</h2>
-          <div className="space-y-2 max-h-96 overflow-y-auto">
-            {books.map((book) => (
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+            <div>
+              <h2 className="font-serif text-2xl font-bold text-walnut">Edit Listings / Manage Books</h2>
+              <p className="text-sm text-espresso/70 mt-1">
+                Search {books.length} titles, then edit any field, including the shelf category.
+              </p>
+            </div>
+            <p className="text-xs font-semibold text-walnut">
+              Showing {managedBooks.length} of {books.length}
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+            <input
+              value={manageQuery}
+              onChange={(event) => setManageQuery(event.target.value)}
+              placeholder="Search title, author, series, or category"
+              className="flex-1 px-3 py-2 rounded border border-walnut/15 text-sm"
+            />
+            <select
+              value={manageCategory}
+              onChange={(event) => setManageCategory(event.target.value)}
+              className="px-3 py-2 rounded border border-walnut/15 text-sm bg-white"
+            >
+              <option value="All">All categories</option>
+              {SHELF_CATEGORIES.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2 max-h-[32rem] overflow-y-auto">
+            {managedBooks.length === 0 && <p className="text-sm text-espresso/60">No books match that search.</p>}
+            {managedBooks.map((book) => (
               <div key={book.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-walnut/10 py-2 text-sm">
                 <div>
                   <p className="font-semibold text-walnut">{book.title}</p>
                   <p className="text-xs text-espresso/60">
-                    {book.author} · ★ {book.rating} {book.isLatestBatch ? "· Latest" : ""}
+                    {book.author}
+                    {book.series ? ` · ${book.series}` : ""} · {shelfCategoryLabel(book.category)} · ★ {book.rating}{" "}
+                    {book.isLatestBatch ? "· Latest" : ""}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => openEditor(book)} className="px-2 py-1 rounded border border-walnut/20 text-xs font-semibold text-walnut">
+                    Edit
+                  </button>
                   <button onClick={() => toggleLatest(book)} className="px-2 py-1 rounded border border-walnut/20 text-xs">
                     {book.isLatestBatch ? "Unmark latest" : "Mark latest"}
                   </button>
@@ -306,6 +472,165 @@ export function AdminApp({ adminName }: { adminName: string }) {
           </form>
         </section>
       </main>
+
+      {editingBook && editDraft && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/75 p-4" onClick={closeEditor}>
+          <div
+            className="bg-cream text-espresso max-w-2xl w-full rounded-lg shadow-2xl border border-walnut/15 p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button onClick={closeEditor} className="absolute top-4 right-4 text-espresso/50 hover:text-espresso text-xl font-bold leading-none">
+              &times;
+            </button>
+            <h3 className="font-serif text-2xl font-bold text-walnut mb-1">Edit listing</h3>
+            <p className="text-xs text-espresso/60 mb-4">
+              #{editingBook.id} · {editingBook.slug}
+            </p>
+            <form onSubmit={saveEdit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="text-xs font-semibold text-walnut sm:col-span-2">
+                Category
+                <select
+                  required
+                  value={editDraft.category}
+                  onChange={(event) => setEditDraft({ ...editDraft, category: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm bg-white font-normal text-espresso"
+                >
+                  {SHELF_CATEGORIES.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Title
+                <input
+                  required
+                  value={editDraft.title}
+                  onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Author
+                <input
+                  required
+                  value={editDraft.author}
+                  onChange={(event) => setEditDraft({ ...editDraft, author: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Series / Detective
+                <input
+                  value={editDraft.series}
+                  onChange={(event) => setEditDraft({ ...editDraft, series: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Publication year
+                <input
+                  required
+                  type="number"
+                  min="1800"
+                  step="1"
+                  value={editDraft.year}
+                  onChange={(event) => setEditDraft({ ...editDraft, year: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Rating
+                <input
+                  required
+                  type="number"
+                  min="4.5"
+                  max="5"
+                  step="0.01"
+                  value={editDraft.rating}
+                  onChange={(event) => setEditDraft({ ...editDraft, rating: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Sort position
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={editDraft.sortPosition}
+                  onChange={(event) => setEditDraft({ ...editDraft, sortPosition: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut sm:col-span-2">
+                Cover URL
+                <input
+                  required
+                  value={editDraft.coverUrl}
+                  onChange={(event) => setEditDraft({ ...editDraft, coverUrl: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Amazon / Audible query
+                <input
+                  value={editDraft.amazonQuery}
+                  onChange={(event) => setEditDraft({ ...editDraft, amazonQuery: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Bookshop query
+                <input
+                  value={editDraft.bookshopQuery}
+                  onChange={(event) => setEditDraft({ ...editDraft, bookshopQuery: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut sm:col-span-2">
+                Hook / description
+                <textarea
+                  required
+                  value={editDraft.hook}
+                  onChange={(event) => setEditDraft({ ...editDraft, hook: event.target.value })}
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso min-h-28"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut">
+                Batch label
+                <input
+                  value={editDraft.batchLabel}
+                  onChange={(event) => setEditDraft({ ...editDraft, batchLabel: event.target.value })}
+                  placeholder="Latest New Books"
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
+                />
+              </label>
+              <label className="text-sm flex items-center gap-2 mt-5">
+                <input
+                  type="checkbox"
+                  checked={editDraft.isLatestBatch}
+                  onChange={(event) => setEditDraft({ ...editDraft, isLatestBatch: event.target.checked })}
+                />
+                Mark as Latest New Books
+              </label>
+              <div className="sm:col-span-2 flex gap-2 pt-2">
+                <button
+                  disabled={savingEdit}
+                  className="px-4 py-2 rounded bg-walnut text-cream text-sm font-semibold disabled:opacity-60"
+                >
+                  {savingEdit ? "Saving…" : "Save changes"}
+                </button>
+                <button type="button" onClick={closeEditor} className="px-4 py-2 rounded border border-walnut/20 text-sm font-semibold">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

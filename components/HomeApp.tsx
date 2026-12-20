@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { amazonUrl, audibleUrl, bookshopUrl } from "@/lib/affiliates";
+import { SHELF_CATEGORIES } from "@/lib/categories";
 import type { Book, SiteSettings } from "@/lib/types";
 
 type PublicUser = {
@@ -14,12 +15,7 @@ type PublicUser = {
 const FILTERS = [
   { id: "All", label: "All Picks" },
   { id: "Latest", label: "Latest New Books" },
-  { id: "New", label: "New (2025–2026)" },
-  { id: "Classic Noir", label: "Classic Noir" },
-  { id: "Detective", label: "Detective & Hardboiled" },
-  { id: "Modern Crime", label: "Modern Crime" },
-  { id: "Thriller", label: "Thrillers & Mystery" },
-  { id: "True Crime", label: "True Crime" },
+  ...SHELF_CATEGORIES,
 ];
 
 export function HomeApp({
@@ -248,69 +244,74 @@ export function HomeApp({
         </div>
       </section>
 
-      <main id="shelves" className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="flex flex-col gap-6 border-b border-walnut/15 pb-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-3xl font-bold text-walnut">Curated Crime Shelves</h2>
-              <p className="text-sm text-espresso/70 mt-1">
-                Showing <span className="font-semibold text-walnut">{filtered.length}</span> books rated 4.5 stars or
-                higher.
-              </p>
-            </div>
-            <button
-              onClick={() => setSuggestOpen(true)}
-              className="self-start md:self-auto px-3.5 py-1.5 rounded-full text-xs font-semibold bg-parchment text-walnut hover:bg-walnut/10"
-            >
-              Suggest an Author
-            </button>
-          </div>
-
-          <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search author, title, series, or description"
-              className="flex-1 px-4 py-2.5 rounded-md border border-walnut/15 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-gold"
-            />
-            {user && (
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-walnut whitespace-nowrap">
-                <input
-                  type="checkbox"
-                  checked={hideRead}
-                  onChange={(event) => setHideRead(event.target.checked)}
-                />
-                Hide books I've read
-                <span className="px-2 py-0.5 rounded-full bg-parchment text-[10px]">{readIds.size} read</span>
-              </label>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {FILTERS.map((tab) => (
+      <main id="shelves" className="shelf-canvas">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+          <div className="flex flex-col gap-6 border-b border-walnut/20 pb-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-3xl font-bold text-walnut">Curated Crime Shelves</h2>
+                <p className="text-sm text-espresso mt-1">
+                  Showing <span className="font-semibold text-walnut">{filtered.length}</span> books rated 4.5 stars or
+                  higher.
+                </p>
+              </div>
               <button
-                key={tab.id}
-                onClick={() => setFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                  filter === tab.id ? "bg-walnut text-cream" : "bg-parchment text-walnut hover:bg-walnut/10"
-                }`}
+                onClick={() => setSuggestOpen(true)}
+                className="self-start md:self-auto px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cream text-walnut border border-walnut/15 hover:bg-white"
               >
-                {tab.id === "Latest" ? settings.latestBatchLabel || tab.label : tab.label}
+                Suggest an Author
               </button>
+            </div>
+
+            <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search author, title, series, or description"
+                className="flex-1 px-4 py-2.5 rounded-md border border-walnut/20 bg-white text-sm text-espresso placeholder:text-espresso/55 focus:outline-none focus:ring-2 focus:ring-gold"
+              />
+              {user && (
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-walnut whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    checked={hideRead}
+                    onChange={(event) => setHideRead(event.target.checked)}
+                  />
+                  Hide books I've read
+                  <span className="px-2 py-0.5 rounded-full bg-cream text-[10px] border border-walnut/10">{readIds.size} read</span>
+                </label>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {FILTERS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setFilter(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                    filter === tab.id
+                      ? "bg-walnut text-cream"
+                      : "bg-cream text-walnut border border-walnut/15 hover:bg-white"
+                  }`}
+                >
+                  {tab.id === "Latest" ? settings.latestBatchLabel || tab.label : tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-10">
+            {filtered.map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+                settings={settings}
+                read={readIds.has(book.id)}
+                isAdmin={Boolean(user?.isAdmin)}
+                onToggleRead={() => toggleRead(book.id)}
+              />
             ))}
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-10">
-          {filtered.map((book) => (
-            <BookCard
-              key={book.id}
-              book={book}
-              settings={settings}
-              read={readIds.has(book.id)}
-              onToggleRead={() => toggleRead(book.id)}
-            />
-          ))}
         </div>
       </main>
 
@@ -364,25 +365,37 @@ function BookCard({
   book,
   settings,
   read,
+  isAdmin,
   onToggleRead,
 }: {
   book: Book;
   settings: SiteSettings;
   read: boolean;
+  isAdmin: boolean;
   onToggleRead: () => void;
 }) {
   return (
     <article className="bg-white rounded-lg border border-walnut/10 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
       <div className="p-5 flex gap-4 flex-1 relative">
-        <div className="absolute top-3 right-3 flex flex-col items-center">
-          <span className="text-[10px] font-semibold text-walnut/70 leading-none mb-1">Read</span>
-          <input
-            type="checkbox"
-            checked={read}
-            onChange={onToggleRead}
-            aria-label={`Mark ${book.title} as read`}
-            className="h-4 w-4 accent-walnut"
-          />
+        <div className="absolute top-3 right-3 flex flex-col items-end gap-1">
+          <div className="flex flex-col items-center">
+            <span className="text-[10px] font-semibold text-walnut/70 leading-none mb-1">Read</span>
+            <input
+              type="checkbox"
+              checked={read}
+              onChange={onToggleRead}
+              aria-label={`Mark ${book.title} as read`}
+              className="h-4 w-4 accent-walnut"
+            />
+          </div>
+          {isAdmin && (
+            <a
+              href={`/admin?edit=${book.id}`}
+              className="text-[10px] font-semibold text-walnut/55 hover:text-walnut underline-offset-2 hover:underline"
+            >
+              Edit
+            </a>
+          )}
         </div>
         <div className="w-24 h-36 flex-shrink-0 rounded overflow-hidden shadow-sm cover-fallback relative flex items-center justify-center text-center p-2">
           <img

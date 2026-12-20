@@ -36,17 +36,18 @@ function fallbackBooks(): Book[] {
   }));
 }
 
-function mapRow(row: Record<string, unknown>): Book {
+export function mapBookRow(row: Record<string, unknown>): Book {
   const slug = String(row.slug);
   const seed = seedBySlug.get(slug);
+  const category = String(row.category);
   return {
     id: Number(row.id),
     slug,
     title: String(row.title),
     author: String(row.author),
     series: row.series ? String(row.series) : null,
-    category: String(row.category),
-    secondaryCategory: seed?.secondaryCategory ?? null,
+    category,
+    secondaryCategory: seed && seed.category === category ? seed.secondaryCategory ?? null : null,
     rating: Number(row.rating),
     year: Number(row.year),
     hook: String(row.hook),
@@ -128,7 +129,7 @@ export async function getBooks(): Promise<Book[]> {
              is_latest_batch, sort_position
       FROM books
     `;
-    const books = rows.map((row) => mapRow(row as Record<string, unknown>));
+    const books = rows.map((row) => mapBookRow(row as Record<string, unknown>));
     return seededShuffle(books, settings.shuffleSeed);
   } catch {
     return seededShuffle(fallbackBooks(), defaultSettings.shuffleSeed);

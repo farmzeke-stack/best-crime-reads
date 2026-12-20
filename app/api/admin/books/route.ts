@@ -1,5 +1,7 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { isShelfCategory } from "@/lib/categories";
 import { getSql, hasDatabaseUrl } from "@/lib/db";
 import { dbUnavailable, jsonError } from "@/lib/http";
 import { ensureSeeded, getBooks, slugify } from "@/lib/seed";
@@ -38,6 +40,9 @@ export async function POST(request: Request) {
   if (!title || !author || !category || !hook || !coverUrl) {
     return jsonError("Title, author, category, hook, and cover URL are required.");
   }
+  if (!isShelfCategory(category)) {
+    return jsonError("Please choose a valid shelf category.");
+  }
   if (!Number.isFinite(rating) || rating < 4.5) {
     return jsonError("Rating must be 4.5 or higher.");
   }
@@ -68,6 +73,8 @@ export async function POST(request: Request) {
     RETURNING id
   `;
 
+  revalidatePath("/");
+  revalidatePath("/admin");
   return NextResponse.json({ ok: true, id: Number(rows[0].id), slug });
 }
 
@@ -89,6 +96,8 @@ export async function PATCH(request: Request) {
       WHERE id = ${id}
     `;
   }
+  revalidatePath("/");
+  revalidatePath("/admin");
   return NextResponse.json({ ok: true });
 }
 
@@ -103,5 +112,7 @@ export async function DELETE(request: Request) {
 
   const sql = getSql();
   await sql`DELETE FROM books WHERE id = ${id}`;
+  revalidatePath("/");
+  revalidatePath("/admin");
   return NextResponse.json({ ok: true });
 }

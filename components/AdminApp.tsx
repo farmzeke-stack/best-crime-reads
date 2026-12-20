@@ -126,6 +126,9 @@ export function AdminApp({
     setEditingBook(null);
     setEditDraft(null);
     setSavingEdit(false);
+    if (typeof window !== "undefined" && window.location.search.includes("edit=")) {
+      window.history.replaceState({}, "", "/admin");
+    }
   }
 
   async function shuffle() {

@@ -6,6 +6,7 @@ import { getSql, hasDatabaseUrl } from "@/lib/db";
 import { dbUnavailable, jsonError } from "@/lib/http";
 import { getUpdateRecipients } from "@/lib/recipients";
 import { getBooks } from "@/lib/seed";
+import { LATEST_ADDITIONS_LABEL } from "@/lib/site";
 import { buildUpdateEmail, siteUrl } from "@/lib/update-email";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   if (!subject) return jsonError("Subject is required.");
 
   const books = (await getBooks()).filter((book) => book.isLatestBatch);
-  if (books.length === 0) return jsonError("There are no Latest New Books to include.");
+  if (books.length === 0) return jsonError(`There are no ${LATEST_ADDITIONS_LABEL} to include.`);
 
   const recipients = await getUpdateRecipients();
   const preview = buildUpdateEmail({

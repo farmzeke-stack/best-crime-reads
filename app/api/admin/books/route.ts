@@ -5,6 +5,7 @@ import { isShelfCategory } from "@/lib/categories";
 import { getSql, hasDatabaseUrl } from "@/lib/db";
 import { dbUnavailable, jsonError } from "@/lib/http";
 import { ensureSeeded, getBooks, slugify } from "@/lib/seed";
+import { LATEST_ADDITIONS_LABEL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
     ) VALUES (
       ${slug}, ${title}, ${author}, ${series}, ${category}, ${rating}, ${year}, ${hook},
       ${coverUrl}, ${amazonQuery}, ${bookshopQuery},
-      ${markLatest || freshBatch ? "Latest New Books" : null},
+      ${markLatest || freshBatch ? LATEST_ADDITIONS_LABEL : null},
       ${markLatest || freshBatch},
       ${0}
     )
@@ -96,7 +97,7 @@ export async function PATCH(request: Request) {
     await sql`
       UPDATE books
       SET is_latest_batch = ${body.isLatestBatch},
-          batch_label = ${body.isLatestBatch ? "Latest New Books" : null}
+          batch_label = ${body.isLatestBatch ? LATEST_ADDITIONS_LABEL : null}
       WHERE id = ${id}
     `;
   }

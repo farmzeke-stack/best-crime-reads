@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LATEST_ADDITIONS_LABEL } from "@/lib/site";
 
 export type PublicUser = {
   id: number;
@@ -38,11 +39,11 @@ export function SiteHeader({
         <nav className="hidden xl:flex flex-1 justify-center items-center gap-4 text-xs font-medium text-espresso/80 whitespace-nowrap">
           {onLatest ? (
             <button onClick={onLatest} className="hover:text-walnut transition-colors">
-              Latest New Books
+              {LATEST_ADDITIONS_LABEL}
             </button>
           ) : (
             <a href="/?latest=1" className="hover:text-walnut transition-colors">
-              Latest New Books
+              {LATEST_ADDITIONS_LABEL}
             </a>
           )}
           <a href="/authors" className="hover:text-walnut transition-colors">
@@ -82,14 +83,14 @@ export function SiteHeader({
               onClick={onLatest}
               className="xl:hidden px-2.5 py-1.5 rounded-md bg-gold text-espresso text-[11px] font-semibold whitespace-nowrap"
             >
-              Latest New Books
+              {LATEST_ADDITIONS_LABEL}
             </button>
           ) : (
             <a
               href="/?latest=1"
               className="xl:hidden px-2.5 py-1.5 rounded-md bg-gold text-espresso text-[11px] font-semibold whitespace-nowrap"
             >
-              Latest New Books
+              {LATEST_ADDITIONS_LABEL}
             </a>
           )}
           {user ? (

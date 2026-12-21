@@ -1,28 +1,19 @@
 import { HomeApp } from "@/components/HomeApp";
-import { getSessionUser } from "@/lib/auth";
-import { getSql, hasDatabaseUrl } from "@/lib/db";
+import { featuredAuthorHrefByName } from "@/lib/authors";
+import { getCatalogContext } from "@/lib/catalog";
 import { homepageJsonLd } from "@/lib/jsonld";
-import { getBooks, getSettings } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const [books, settings, user] = await Promise.all([
-    getBooks(),
-    getSettings(),
-    getSessionUser(),
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ latest?: string; suggest?: string; signin?: string }>;
+}) {
+  const [{ books, settings, user, readBookIds }, params] = await Promise.all([
+    getCatalogContext(),
+    searchParams,
   ]);
-
-  let readBookIds: number[] = [];
-  if (user && hasDatabaseUrl()) {
-    try {
-      const sql = getSql();
-      const rows = await sql`SELECT book_id FROM user_read_books WHERE user_id = ${user.id}`;
-      readBookIds = rows.map((row) => Number(row.book_id));
-    } catch {
-      readBookIds = [];
-    }
-  }
 
   return (
     <>
@@ -33,8 +24,12 @@ export default async function HomePage() {
       <HomeApp
         initialBooks={books}
         settings={settings}
-        initialUser={user ? { id: user.id, email: user.email, name: user.name, isAdmin: user.isAdmin } : null}
+        initialUser={user}
         initialReadBookIds={readBookIds}
+        authorHrefs={featuredAuthorHrefByName(books)}
+        initialLatest={params.latest === "1"}
+        initialSuggest={params.suggest === "1"}
+        initialSignIn={params.signin === "1"}
       />
     </>
   );

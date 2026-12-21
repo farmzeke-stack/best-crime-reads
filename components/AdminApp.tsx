@@ -293,10 +293,8 @@ export function AdminApp({
             <input name="title" required placeholder="Title" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="author" required placeholder="Author" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="series" placeholder="Series (optional)" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
-            <select name="category" required defaultValue="" className="px-3 py-2 rounded border border-walnut/15 text-sm bg-white">
-              <option value="" disabled>
-                Category
-              </option>
+            <select name="category" defaultValue="" className="px-3 py-2 rounded border border-walnut/15 text-sm bg-white">
+              <option value="">Category (optional)</option>
               {SHELF_CATEGORIES.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.label}
@@ -331,7 +329,7 @@ export function AdminApp({
             <div>
               <h2 className="font-serif text-2xl font-bold text-walnut">Edit Listings / Manage Books</h2>
               <p className="text-sm text-espresso/70 mt-1">
-                Search {books.length} titles, then edit any field, including the shelf category.
+                Search {books.length} titles, then edit any field. Category is optional.
               </p>
             </div>
             <p className="text-xs font-semibold text-walnut">
@@ -366,7 +364,8 @@ export function AdminApp({
                   <p className="font-semibold text-walnut">{book.title}</p>
                   <p className="text-xs text-espresso/60">
                     {book.author}
-                    {book.series ? ` · ${book.series}` : ""} · {shelfCategoryLabel(book.category)} · ★ {book.rating}{" "}
+                    {book.series ? ` · ${book.series}` : ""}
+                    {book.category ? ` · ${shelfCategoryLabel(book.category)}` : ""} · ★ {book.rating}{" "}
                     {book.isLatestBatch ? "· Latest" : ""}
                   </p>
                 </div>
@@ -498,13 +497,13 @@ export function AdminApp({
             </p>
             <form onSubmit={saveEdit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="text-xs font-semibold text-walnut sm:col-span-2">
-                Category
+                Category (optional)
                 <select
-                  required
                   value={editDraft.category}
                   onChange={(event) => setEditDraft({ ...editDraft, category: event.target.value })}
                   className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm bg-white font-normal text-espresso"
                 >
+                  <option value="">No category</option>
                   {SHELF_CATEGORIES.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.label}

@@ -39,7 +39,7 @@ function fallbackBooks(): Book[] {
 export function mapBookRow(row: Record<string, unknown>): Book {
   const slug = String(row.slug);
   const seed = seedBySlug.get(slug);
-  const category = String(row.category);
+  const category = row.category ? String(row.category) : "";
   return {
     id: Number(row.id),
     slug,

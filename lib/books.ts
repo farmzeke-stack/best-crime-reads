@@ -36,10 +36,10 @@ export function parseBookUpdate(body: Record<string, unknown> | null): { data?: 
   const batchLabelRaw = String(body.batchLabel || "").trim();
   const sortPosition = Number(body.sortPosition ?? 0);
 
-  if (!title || !author || !category || !hook || !coverUrl) {
-    return { error: "Title, author, category, hook, and cover URL are required." };
+  if (!title || !author || !hook || !coverUrl) {
+    return { error: "Title, author, hook, and cover URL are required." };
   }
-  if (!isShelfCategory(category)) {
+  if (category && !isShelfCategory(category)) {
     return { error: "Please choose a valid shelf category." };
   }
   if (!Number.isFinite(rating) || rating < 4.5 || rating > 5) {

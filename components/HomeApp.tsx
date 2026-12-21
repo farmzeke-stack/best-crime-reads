@@ -445,7 +445,7 @@ function BookCard({
           Audible
         </a>
         <a
-          href={bookshopUrl(book.bookshopQuery, settings.bookshopAffiliateId)}
+          href={bookshopUrl(book.bookshopQuery, settings.bookshopAffiliateId, `${book.title} ${book.author}`)}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className="text-center py-2 px-1.5 sm:px-2 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-[11px] sm:text-xs font-semibold transition-colors"

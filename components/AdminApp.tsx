@@ -307,7 +307,12 @@ export function AdminApp({
             <input name="year" required type="number" placeholder="Year" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="coverUrl" required placeholder="Cover URL" className="sm:col-span-2 px-3 py-2 rounded border border-walnut/15 text-sm" />
             <input name="amazonQuery" placeholder="Amazon / Audible query" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
-            <input name="bookshopQuery" placeholder="Bookshop query" className="px-3 py-2 rounded border border-walnut/15 text-sm" />
+            <div>
+              <input name="bookshopQuery" placeholder="Bookshop query" className="w-full px-3 py-2 rounded border border-walnut/15 text-sm" />
+              <p className="text-xs text-espresso/60 mt-1">
+                A 13-digit ISBN generates a direct /a/{"{id}"}/{"{isbn}"} affiliate link. Title/author text generates a Bookshop search link with &amp;affiliate={"{id}"}.
+              </p>
+            </div>
             <textarea name="hook" required placeholder="Hook / description" className="sm:col-span-2 px-3 py-2 rounded border border-walnut/15 text-sm min-h-24" />
             <label className="text-sm flex items-center gap-2">
               <input type="checkbox" name="isLatestBatch" defaultChecked />
@@ -462,12 +467,17 @@ export function AdminApp({
               placeholder="Amazon Associates tag"
               className="w-full px-3 py-2 rounded border border-walnut/15 text-sm"
             />
-            <input
-              name="bookshopAffiliateId"
-              defaultValue={settings?.bookshopAffiliateId || ""}
-              placeholder="Bookshop.org affiliate ID"
-              className="w-full px-3 py-2 rounded border border-walnut/15 text-sm"
-            />
+            <div>
+              <input
+                name="bookshopAffiliateId"
+                defaultValue={settings?.bookshopAffiliateId || ""}
+                placeholder="Bookshop.org affiliate ID"
+                className="w-full px-3 py-2 rounded border border-walnut/15 text-sm"
+              />
+              <p className="text-xs text-espresso/60 mt-1">
+                A 13-digit ISBN generates a direct /a/{"{id}"}/{"{isbn}"} affiliate link. Title/author text generates a Bookshop search link with &amp;affiliate={"{id}"}.
+              </p>
+            </div>
             <button className="px-4 py-2 rounded bg-walnut text-cream text-sm font-semibold">Save Affiliate IDs</button>
           </form>
         </section>
@@ -589,6 +599,9 @@ export function AdminApp({
                   onChange={(event) => setEditDraft({ ...editDraft, bookshopQuery: event.target.value })}
                   className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
                 />
+                <span className="mt-1 block font-normal text-espresso/60">
+                  A 13-digit ISBN generates a direct /a/{"{id}"}/{"{isbn}"} affiliate link. Title/author text generates a Bookshop search link with &amp;affiliate={"{id}"}.
+                </span>
               </label>
               <label className="text-xs font-semibold text-walnut sm:col-span-2">
                 Hook / description

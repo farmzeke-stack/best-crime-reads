@@ -77,6 +77,7 @@ export async function POST(request: Request) {
   revalidatePath("/admin");
   revalidatePath("/authors");
   revalidatePath("/authors/[slug]", "page");
+  revalidatePath("/authors", "layout");
   revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true, id: Number(rows[0].id), slug });
 }
@@ -103,6 +104,7 @@ export async function PATCH(request: Request) {
   revalidatePath("/admin");
   revalidatePath("/authors");
   revalidatePath("/authors/[slug]", "page");
+  revalidatePath("/authors", "layout");
   revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true });
 }
@@ -122,6 +124,7 @@ export async function DELETE(request: Request) {
   revalidatePath("/admin");
   revalidatePath("/authors");
   revalidatePath("/authors/[slug]", "page");
+  revalidatePath("/authors", "layout");
   revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true });
 }

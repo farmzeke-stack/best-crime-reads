@@ -47,6 +47,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   revalidatePath("/admin");
   revalidatePath("/authors");
   revalidatePath("/authors/[slug]", "page");
+  revalidatePath("/authors", "layout");
   revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true, book });
 }

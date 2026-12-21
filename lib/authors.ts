@@ -1,7 +1,30 @@
 import { slugify } from "./seed";
 import type { Book } from "./types";
 
-export const MIN_AUTHOR_PAGE_BOOKS = 3;
+export const MIN_AUTHOR_PAGE_BOOKS = 2;
+
+const AUTHOR_SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "v"]);
+
+export function authorLastName(name: string) {
+  const primary = name.split(/\s*(?:&| and )\s*/i)[0]?.trim() || name.trim();
+  const parts = primary
+    .replace(/,/g, " ")
+    .split(/\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  while (parts.length > 1 && AUTHOR_SUFFIXES.has(parts[parts.length - 1].replace(/\./g, "").toLowerCase())) {
+    parts.pop();
+  }
+
+  return (parts[parts.length - 1] || primary).replace(/[^A-Za-z'-]/g, "") || primary;
+}
+
+export function compareAuthorsByLastName(a: string, b: string) {
+  const lastCompare = authorLastName(a).localeCompare(authorLastName(b), "en", { sensitivity: "base" });
+  if (lastCompare !== 0) return lastCompare;
+  return a.localeCompare(b, "en", { sensitivity: "base" });
+}
 
 export type AuthorSummary = {
   name: string;
@@ -40,7 +63,7 @@ export function featuredAuthors(books: Book[]): AuthorSummary[] {
       books: authorBooks,
     });
   }
-  return authors.sort((a, b) => b.bookCount - a.bookCount || a.name.localeCompare(b.name));
+  return authors.sort((a, b) => compareAuthorsByLastName(a.name, b.name));
 }
 
 export function featuredAuthorHrefByName(books: Book[]) {

@@ -14,6 +14,7 @@ import { getBooks } from "@/lib/seed";
 import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 type AuthorPageProps = {
   params: Promise<{ slug: string }>;

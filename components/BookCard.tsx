@@ -20,18 +20,9 @@ export function BookCard({
 }) {
   return (
     <article className="bg-white rounded-lg border border-walnut/10 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-      <div className="p-5 flex gap-4 flex-1 relative">
-        <div className="absolute top-3 right-3 flex flex-col items-end gap-1">
-          <div className="flex flex-col items-center">
-            <span className="text-[10px] font-semibold text-walnut/70 leading-none mb-1">Read</span>
-            <input
-              type="checkbox"
-              checked={read}
-              onChange={onToggleRead}
-              aria-label={`Mark ${book.title} as read`}
-              className="h-4 w-4 accent-walnut"
-            />
-          </div>
+      <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3">
+        <span className="text-xs font-bold text-gold whitespace-nowrap">★ {book.rating}</span>
+        <div className="flex items-center gap-3">
           {isAdmin && (
             <a
               href={`/admin?edit=${book.id}`}
@@ -40,7 +31,19 @@ export function BookCard({
               Edit
             </a>
           )}
+          <label className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-walnut/70">
+            Read
+            <input
+              type="checkbox"
+              checked={read}
+              onChange={onToggleRead}
+              aria-label={`Mark ${book.title} as read`}
+              className="h-4 w-4 accent-walnut"
+            />
+          </label>
         </div>
+      </div>
+      <div className="px-5 pb-5 flex items-start gap-4 flex-1">
         <div className="w-24 h-36 flex-shrink-0 rounded overflow-hidden shadow-sm cover-fallback relative flex items-center justify-center text-center p-2">
           <img
             src={book.coverUrl}
@@ -59,10 +62,7 @@ export function BookCard({
             <p className="text-[9px] text-gold mt-1">{book.author}</p>
           </div>
         </div>
-        <div className="flex flex-col flex-1 min-w-0 pr-10">
-          <div className="flex items-center justify-end gap-2 mb-1">
-            <span className="text-xs font-bold text-gold whitespace-nowrap">★ {book.rating}</span>
-          </div>
+        <div className="flex flex-col flex-1 min-w-0">
           <h3 className="font-serif font-bold text-lg text-espresso leading-snug">{book.title}</h3>
           <p className="text-xs text-espresso/60 mt-0.5">Published {book.year}</p>
           <p className="text-xs font-medium text-walnut mt-1">

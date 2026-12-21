@@ -1,6 +1,7 @@
 import { isShelfCategory } from "./categories";
 import { getSql } from "./db";
 import { mapBookRow } from "./seed";
+import { LATEST_ADDITIONS_LABEL } from "./site";
 import type { Book } from "./types";
 
 export type BookUpdateInput = {
@@ -65,7 +66,7 @@ export function parseBookUpdate(body: Record<string, unknown> | null): { data?: 
       amazonQuery,
       bookshopQuery,
       isLatestBatch,
-      batchLabel: isLatestBatch ? batchLabelRaw || "Latest New Books" : batchLabelRaw || null,
+      batchLabel: isLatestBatch ? batchLabelRaw || LATEST_ADDITIONS_LABEL : batchLabelRaw || null,
       sortPosition,
     },
   };

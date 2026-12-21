@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { SHELF_CATEGORIES, shelfCategoryLabel } from "@/lib/categories";
+import { LATEST_ADDITIONS_LABEL } from "@/lib/site";
 import type { Book, SiteSettings } from "@/lib/types";
 
 type Suggestion = {
@@ -314,11 +315,11 @@ export function AdminApp({
             <textarea name="hook" required placeholder="Hook / description" className="sm:col-span-2 px-3 py-2 rounded border border-walnut/15 text-sm min-h-24" />
             <label className="text-sm flex items-center gap-2">
               <input type="checkbox" name="isLatestBatch" defaultChecked />
-              Mark as Latest New Books
+              Mark as {LATEST_ADDITIONS_LABEL}
             </label>
             <label className="text-sm flex items-center gap-2">
               <input type="checkbox" name="freshBatch" />
-              Start a fresh Latest New Books batch
+              Start a fresh {LATEST_ADDITIONS_LABEL} batch
             </label>
             <button className="sm:col-span-2 px-4 py-2 rounded bg-walnut text-cream text-sm font-semibold">Add Book</button>
           </form>
@@ -616,7 +617,7 @@ export function AdminApp({
                 <input
                   value={editDraft.batchLabel}
                   onChange={(event) => setEditDraft({ ...editDraft, batchLabel: event.target.value })}
-                  placeholder="Latest New Books"
+                  placeholder={LATEST_ADDITIONS_LABEL}
                   className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso"
                 />
               </label>
@@ -626,7 +627,7 @@ export function AdminApp({
                   checked={editDraft.isLatestBatch}
                   onChange={(event) => setEditDraft({ ...editDraft, isLatestBatch: event.target.checked })}
                 />
-                Mark as Latest New Books
+                Mark as {LATEST_ADDITIONS_LABEL}
               </label>
               <div className="sm:col-span-2 flex gap-2 pt-2">
                 <button

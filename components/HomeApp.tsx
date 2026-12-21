@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SuggestModal } from "@/components/SuggestModal";
 import { useCatalogSession } from "@/components/useCatalogSession";
 import type { PublicUser } from "@/components/SiteHeader";
+import { LATEST_ADDITIONS_LABEL } from "@/lib/site";
 import type { Book, SiteSettings } from "@/lib/types";
 
 export function HomeApp({
@@ -68,7 +69,6 @@ export function HomeApp({
 
   function showAll() {
     setFilter("All");
-    scrollToShelves();
   }
 
   async function handleLogout() {
@@ -95,17 +95,17 @@ export function HomeApp({
           sizes="100vw"
           className="object-cover object-center opacity-95"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-espresso/40 via-espresso/30 to-espresso/60"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/50 via-espresso/40 to-espresso/70"></div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
           <div className="mx-auto max-w-3xl rounded-2xl bg-espresso/60 backdrop-blur-[2px] border border-cream/15 shadow-xl px-5 py-8 sm:px-10 sm:py-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 rounded-full bg-espresso/70 border border-gold/60 text-gold text-[10px] sm:text-xs font-semibold uppercase tracking-widest mb-5 hero-copy-shadow whitespace-nowrap">
+            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 rounded-full bg-espresso/70 border border-gold/60 text-gold text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-5 hero-copy-shadow whitespace-nowrap">
               <span>★★★★★</span>
               <span>Best of the Best Crime Books</span>
             </div>
             <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight drop-shadow-md hero-copy-shadow">
               Curated 4.5+ Star Crime, Mystery &amp; Noir
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-cream max-w-2xl mx-auto leading-relaxed hero-copy-shadow text-center">
+            <p className="mt-5 text-base sm:text-lg font-bold text-cream max-w-2xl mx-auto leading-relaxed hero-copy-shadow text-center">
               No filler. No paid placements. Just the highest-rated mystery,{" "}
               <br className="hidden md:inline" />
               crime, detective, and noir novels—curated for readers who refuse to{" "}
@@ -117,14 +117,8 @@ export function HomeApp({
                 onClick={showLatest}
                 className="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors"
               >
-                Latest New Books
+                {LATEST_ADDITIONS_LABEL}
               </button>
-              <a
-                href="#shelves"
-                className="px-6 py-3 rounded-md bg-espresso/45 hover:bg-espresso/60 border border-cream/40 text-cream font-medium text-sm transition-colors"
-              >
-                Explore the Top Picks
-              </a>
               <a
                 href="/about"
                 className="px-6 py-3 rounded-md bg-espresso/45 hover:bg-espresso/60 border border-cream/40 text-cream font-medium text-sm transition-colors"
@@ -136,7 +130,7 @@ export function HomeApp({
         </div>
       </section>
 
-      <main id="shelves" className="shelf-canvas">
+      <main id="shelves" className="shelf-canvas scroll-mt-28 xl:scroll-mt-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
           <div className="flex flex-col gap-6 border-b border-walnut/20 pb-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -185,26 +179,19 @@ export function HomeApp({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={showAll}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                  filter === "All" ? "bg-walnut text-cream" : "bg-cream text-walnut border border-walnut/15 hover:bg-white"
-                }`}
-              >
-                All Books
-              </button>
-              <button
-                onClick={showLatest}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                  filter === "Latest"
-                    ? "bg-walnut text-cream"
-                    : "bg-cream text-walnut border border-walnut/15 hover:bg-white"
-                }`}
-              >
-                {settings.latestBatchLabel || "Latest New Books"}
-              </button>
-            </div>
+            {filter === "Latest" ? (
+              <p className="text-xs text-espresso">
+                Showing {LATEST_ADDITIONS_LABEL}
+                <span className="mx-1.5 text-walnut/45">·</span>
+                <button
+                  type="button"
+                  onClick={showAll}
+                  className="font-semibold text-walnut underline underline-offset-2 hover:text-gold"
+                >
+                  Show all books
+                </button>
+              </p>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-10">

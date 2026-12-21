@@ -2,6 +2,7 @@ import seedBooksJson from "./seed-books.json";
 import type { Book, SeedBook, SiteSettings } from "./types";
 import { getSql, hasDatabaseUrl } from "./db";
 import { seededShuffle } from "./shuffle";
+import { LATEST_ADDITIONS_LABEL } from "./site";
 
 export const seedBooks = seedBooksJson as SeedBook[];
 
@@ -9,7 +10,7 @@ const seedBySlug = new Map(seedBooks.map((book) => [book.slug, book]));
 
 export const defaultSettings: SiteSettings = {
   shuffleSeed: "1",
-  latestBatchLabel: "Latest New Books",
+  latestBatchLabel: LATEST_ADDITIONS_LABEL,
   amazonTag: "",
   bookshopAffiliateId: "",
 };
@@ -106,7 +107,7 @@ export async function getSettings(): Promise<SiteSettings> {
     const map = Object.fromEntries(rows.map((row) => [String(row.key), String(row.value ?? "")]));
     return {
       shuffleSeed: map.shuffle_seed || "1",
-      latestBatchLabel: map.latest_batch_label || "Latest New Books",
+      latestBatchLabel: map.latest_batch_label || LATEST_ADDITIONS_LABEL,
       amazonTag: map.amazon_tag || "",
       bookshopAffiliateId: map.bookshop_affiliate_id || "",
     };

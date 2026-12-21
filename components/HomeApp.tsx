@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Image from "next/image";
 import { amazonUrl, audibleUrl, bookshopUrl } from "@/lib/affiliates";
 import { SHELF_CATEGORIES } from "@/lib/categories";
 import type { Book, SiteSettings } from "@/lib/types";
@@ -198,10 +199,13 @@ export function HomeApp({
       </header>
 
       <section className="relative overflow-hidden bookshelf-fallback">
-        <img
+        <Image
           src="/images/bookshelf-header.jpg"
           alt="Curated crime, detective, and noir hardcover bookshelf"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-95"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-95"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-espresso/40 via-espresso/30 to-espresso/60"></div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
@@ -211,7 +215,7 @@ export function HomeApp({
               <span>Best of the Best Crime Books</span>
             </div>
             <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream leading-tight tracking-tight drop-shadow-md hero-copy-shadow">
-              All Books 4.5 Stars Or Better
+              Curated 4.5+ Star Crime, Mystery &amp; Noir
             </h1>
             <p className="mt-5 text-base sm:text-lg text-cream max-w-2xl mx-auto leading-relaxed hero-copy-shadow text-center">
               No filler. No paid placements. Just the highest-rated mystery,{" "}
@@ -401,6 +405,8 @@ function BookCard({
           <img
             src={book.coverUrl}
             alt={`${book.title} cover`}
+            width={96}
+            height={144}
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
             decoding="async"
@@ -431,7 +437,7 @@ function BookCard({
         <a
           href={amazonUrl(book.amazonQuery, settings.amazonTag)}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel="sponsored noopener noreferrer"
           className="text-center py-2 px-1.5 sm:px-2 rounded bg-walnut hover:bg-espresso text-cream text-[11px] sm:text-xs font-semibold transition-colors"
         >
           Amazon
@@ -439,7 +445,7 @@ function BookCard({
         <a
           href={audibleUrl(book.amazonQuery, settings.amazonTag)}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel="sponsored noopener noreferrer"
           className="text-center py-2 px-1.5 sm:px-2 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-[11px] sm:text-xs font-semibold transition-colors"
         >
           Audible
@@ -447,7 +453,7 @@ function BookCard({
         <a
           href={bookshopUrl(book.bookshopQuery, settings.bookshopAffiliateId, `${book.title} ${book.author}`)}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel="sponsored noopener noreferrer"
           className="text-center py-2 px-1.5 sm:px-2 rounded border border-walnut/30 hover:bg-walnut/10 text-walnut text-[11px] sm:text-xs font-semibold transition-colors"
         >
           Bookshop.org

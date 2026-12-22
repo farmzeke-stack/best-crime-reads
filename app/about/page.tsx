@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getAboutContent, splitParagraphs } from "@/lib/about";
 import { aboutJsonLd } from "@/lib/jsonld";
+import { formatDisplayDate } from "@/lib/dates";
 import { SITE_NAME } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 const ABOUT_TITLE = "About BestCrimeReads.com — Personally Curated 4.5+ Star Crime Reads";
 const ABOUT_DESCRIPTION =
-  "Every book on BestCrimeReads.com has been personally read by the site's curator. Learn about the 4.5-star standard, the curator, and our affiliate disclosure.";
+  "Every book on BestCrimeReads.com has been personally read by curator Mark \"Zeke\" Newhall. Learn about the 4.5-star standard, the curator, and our affiliate disclosure.";
 
 export const metadata: Metadata = {
   title: ABOUT_TITLE,
@@ -22,54 +26,46 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const about = await getAboutContent();
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd()) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            aboutJsonLd({
+              curatorName: about.curatorName,
+              curatorBio: about.curatorBio,
+              sameAsUrls: about.sameAsUrls,
+              updatedAt: about.updatedAt,
+            }),
+          ),
+        }}
       />
       <SiteHeader />
       <main className="shelf-canvas">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <p className="text-gold text-xs font-semibold uppercase tracking-widest mb-2">{SITE_NAME}</p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-walnut">About BestCrimeReads</h1>
-          <p className="mt-4 text-base text-espresso/80 leading-relaxed">
-            A quiet shelf for readers who would rather wait for a great crime novel than spend a night on a forgettable
-            one.
-          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-walnut">{about.headline}</h1>
+          <p className="mt-4 text-base text-espresso/80 leading-relaxed">{about.intro}</p>
+          <p className="mt-2 text-xs font-medium text-espresso/60">Last updated {formatDisplayDate(about.updatedAt)}</p>
 
           <article className="mt-8 bg-white rounded-lg border border-walnut/10 shadow-sm p-6 sm:p-8 space-y-8 text-sm sm:text-base text-espresso/85 leading-relaxed">
             <section className="space-y-3">
               <h2 className="font-serif text-2xl font-bold text-walnut">The 4.5-star standard</h2>
-              <p>
-                BestCrimeReads.com exists for one simple reason: there are too many mediocre mysteries competing for
-                your reading time. Every title on these shelves meets a <strong>4.5 stars or better</strong> standard,
-                judged for pacing, atmosphere, plotting, character, and the feeling that the book stays with you after
-                the last page.
-              </p>
-              <p>
-                <strong>Every single book on BestCrimeReads.com has been personally read by the site&apos;s curator.</strong>{" "}
-                There is no algorithmic filler, no unread roundup, and no paid placement. If a novel is here, it earned
-                its place the old-fashioned way: someone sat down, finished it, and decided it was worth recommending.
-              </p>
-              <p>
-                The catalog mixes newly released standouts with timeless crime, detective, and noir novels. The shelves
-                are updated throughout the year as new books are read and verified.
-              </p>
+              {splitParagraphs(about.standardBody).map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </section>
 
             <section className="space-y-3">
               <h2 className="font-serif text-2xl font-bold text-walnut">About the Curator</h2>
-              <p>
-                BestCrimeReads is maintained by a longtime crime-fiction reader and editor who has personally read every
-                book on this site. The work is simple and stubborn: read widely, keep only the books that clear the
-                4.5-star bar, and write a short, honest note about why each one belongs.
-              </p>
-              <p>
-                This page is the public home for that standard. More of the curator&apos;s own notes can be added here
-                over time.
-              </p>
+              <p className="font-semibold text-walnut">{about.curatorName}</p>
+              {splitParagraphs(about.curatorBio).map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </section>
 
             <section id="affiliate-disclosure" className="space-y-3 scroll-mt-24">

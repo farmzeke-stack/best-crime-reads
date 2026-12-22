@@ -1,6 +1,7 @@
 import seedBooksJson from "./seed-books.json";
 import type { Book, SeedBook, SiteSettings } from "./types";
 import { getSql, hasDatabaseUrl } from "./db";
+import { getBooksColumnFlags, isUndefinedColumnError, parseTimestamp, resetBooksColumnCache } from "./schema";
 import { seededShuffle } from "./shuffle";
 import { LATEST_ADDITIONS_LABEL } from "./site";
 
@@ -34,6 +35,9 @@ function fallbackBooks(): Book[] {
     isLatestBatch: book.isLatestBatch,
     sortPosition: book.sortPosition,
     batchLabel: book.batchLabel,
+    zekesNote: null,
+    createdAt: null,
+    updatedAt: null,
   }));
 }
 
@@ -59,6 +63,9 @@ export function mapBookRow(row: Record<string, unknown>): Book {
     isLatestBatch: Boolean(row.is_latest_batch),
     sortPosition: Number(row.sort_position ?? 0),
     batchLabel: row.batch_label ? String(row.batch_label) : null,
+    zekesNote: row.zekes_note ? String(row.zekes_note).trim() || null : null,
+    createdAt: parseTimestamp(row.created_at),
+    updatedAt: parseTimestamp(row.updated_at),
   };
 }
 
@@ -122,18 +129,58 @@ export async function getBooks(): Promise<Book[]> {
   }
   try {
     await ensureSeeded();
-    const sql = getSql();
     const settings = await getSettings();
-    const rows = await sql`
+    const rows = await selectBookRows();
+    const books = rows.map((row) => mapBookRow(row as Record<string, unknown>));
+    return seededShuffle(books, settings.shuffleSeed);
+  } catch {
+    return seededShuffle(fallbackBooks(), defaultSettings.shuffleSeed);
+  }
+}
+
+async function selectBookRows() {
+  const sql = getSql();
+  const flags = await getBooksColumnFlags();
+  try {
+    if (flags.zekesNote && flags.createdAt && flags.updatedAt) {
+      return await sql`
+        SELECT id, slug, title, author, series, category, rating, year, hook,
+               cover_url, amazon_query, bookshop_query, batch_label,
+               is_latest_batch, sort_position, zekes_note, created_at, updated_at
+        FROM books
+      `;
+    }
+    if (flags.zekesNote) {
+      return await sql`
+        SELECT id, slug, title, author, series, category, rating, year, hook,
+               cover_url, amazon_query, bookshop_query, batch_label,
+               is_latest_batch, sort_position, zekes_note
+        FROM books
+      `;
+    }
+    if (flags.createdAt && flags.updatedAt) {
+      return await sql`
+        SELECT id, slug, title, author, series, category, rating, year, hook,
+               cover_url, amazon_query, bookshop_query, batch_label,
+               is_latest_batch, sort_position, created_at, updated_at
+        FROM books
+      `;
+    }
+    return await sql`
       SELECT id, slug, title, author, series, category, rating, year, hook,
              cover_url, amazon_query, bookshop_query, batch_label,
              is_latest_batch, sort_position
       FROM books
     `;
-    const books = rows.map((row) => mapBookRow(row as Record<string, unknown>));
-    return seededShuffle(books, settings.shuffleSeed);
-  } catch {
-    return seededShuffle(fallbackBooks(), defaultSettings.shuffleSeed);
+  } catch (error) {
+    if (!isUndefinedColumnError(error)) throw error;
+    resetBooksColumnCache();
+    return await sql`
+      SELECT id, slug, title, author, series, category, rating, year, hook,
+             cover_url, amazon_query, bookshop_query, batch_label,
+             is_latest_batch, sort_position
+      FROM books
+    `;
   }
 }
 

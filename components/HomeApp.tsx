@@ -53,7 +53,7 @@ export function HomeApp({
       if (filter === "Latest" && !book.isLatestBatch) return false;
       if (hideRead && session.readIds.has(book.id)) return false;
       if (!q) return true;
-      const hay = [book.title, book.author, book.series, book.hook].filter(Boolean).join(" ").toLowerCase();
+      const hay = [book.title, book.author, book.series, book.hook, book.zekesNote].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
   }, [books, filter, query, hideRead, session.readIds]);
@@ -112,19 +112,13 @@ export function HomeApp({
               <br className="hidden md:inline" />
               waste a night on a <span className="whitespace-nowrap">3-star thriller.</span>
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex justify-center">
               <button
                 onClick={showLatest}
                 className="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors"
               >
                 {LATEST_ADDITIONS_LABEL}
               </button>
-              <a
-                href="/about"
-                className="px-6 py-3 rounded-md bg-espresso/45 hover:bg-espresso/60 border border-cream/40 text-cream font-medium text-sm transition-colors"
-              >
-                How We Rate 4.5+
-              </a>
             </div>
           </div>
         </div>

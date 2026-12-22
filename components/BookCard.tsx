@@ -77,6 +77,12 @@ export function BookCard({
           </p>
           {book.series && <p className="text-[11px] text-espresso/50 mt-0.5">{book.series}</p>}
           <p className="text-xs text-espresso/80 leading-relaxed mt-3 flex-1">{book.hook}</p>
+          {book.zekesNote ? (
+            <aside className="mt-3 rounded-md border border-gold/25 bg-parchment/80 px-3 py-2">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-gold">Zeke&apos;s Note</p>
+              <p className="mt-1 text-xs italic text-espresso/85 leading-relaxed">{book.zekesNote}</p>
+            </aside>
+          ) : null}
         </div>
       </div>
       <div className="px-4 sm:px-5 py-3.5 bg-parchment/50 border-t border-walnut/10 grid grid-cols-3 gap-1.5 sm:gap-2">

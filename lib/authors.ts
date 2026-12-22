@@ -107,3 +107,37 @@ export function relatedFeaturedAuthors(books: Book[], currentSlug: string, limit
     .filter((author) => author.slug !== currentSlug)
     .slice(0, limit);
 }
+
+function joinSeriesNames(names: string[]) {
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+export function authorAnswerFirstSummary(authorName: string, books: Book[]) {
+  const count = books.length;
+  const earliest = [...books].sort((a, b) => a.year - b.year || a.title.localeCompare(b.title))[0];
+  const seriesCounts = new Map<string, number>();
+  for (const book of books) {
+    const series = book.series?.trim();
+    if (!series) continue;
+    seriesCounts.set(series, (seriesCounts.get(series) || 0) + 1);
+  }
+  const seriesNames = [...seriesCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name]) => name);
+
+  const bookWord = count === 1 ? "book" : "books";
+  let opener = earliest
+    ? `The best place to start ${authorName} is ${earliest.title} (${earliest.year})`
+    : `BestCrimeReads features personally curated ${authorName} novels`;
+  if (earliest?.series) opener += `, from the ${earliest.series} series`;
+  opener += ".";
+
+  let catalog = ` BestCrimeReads features ${count} personally curated ${authorName} ${bookWord} rated 4.5 stars or better`;
+  if (seriesNames.length === 1) catalog += `, in the ${seriesNames[0]} series`;
+  else if (seriesNames.length > 1) catalog += `, including the ${joinSeriesNames(seriesNames)} series`;
+  catalog += ".";
+
+  return `${opener}${catalog}`;
+}

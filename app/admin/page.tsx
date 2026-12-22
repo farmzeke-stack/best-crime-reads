@@ -7,12 +7,13 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string }>;
+  searchParams: Promise<{ edit?: string; tab?: string }>;
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/?signin=1");
   if (!user.isAdmin) redirect("/");
   const params = await searchParams;
+  if (params.tab === "about") redirect("/admin/about");
   const editId = Number(params.edit);
   return (
     <AdminApp

@@ -1,13 +1,32 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { authorSlug } from "@/lib/authors";
+import { insertBook } from "@/lib/books";
 import { isShelfCategory } from "@/lib/categories";
 import { getSql, hasDatabaseUrl } from "@/lib/db";
 import { dbUnavailable, jsonError } from "@/lib/http";
+import { bookChangeIndexNowPaths, pingIndexNow } from "@/lib/indexnow";
+import { getBooksColumnFlags } from "@/lib/schema";
 import { ensureSeeded, getBooks, slugify } from "@/lib/seed";
 import { LATEST_ADDITIONS_LABEL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+function revalidateCatalog() {
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/authors");
+  revalidatePath("/authors/[slug]", "page");
+  revalidatePath("/authors", "layout");
+  revalidatePath("/sitemap.xml");
+}
+
+async function lookupAuthorSlug(id: number) {
+  const sql = getSql();
+  const rows = await sql`SELECT author FROM books WHERE id = ${id} LIMIT 1`;
+  return rows[0]?.author ? authorSlug(String(rows[0].author)) : null;
+}
 
 export async function GET() {
   if (!hasDatabaseUrl()) return dbUnavailable();
@@ -37,6 +56,7 @@ export async function POST(request: Request) {
   const bookshopQuery = String(body?.bookshopQuery || `${title} ${author}`).trim();
   const markLatest = Boolean(body?.isLatestBatch);
   const freshBatch = Boolean(body?.freshBatch);
+  const zekesNote = String(body?.zekesNote || "").trim() || null;
 
   if (!title || !author || !hook || !coverUrl) {
     return jsonError("Title, author, hook, and cover URL are required.");
@@ -60,27 +80,26 @@ export async function POST(request: Request) {
   const existing = await sql`SELECT id FROM books WHERE slug = ${slug} LIMIT 1`;
   if (existing[0]) slug = `${slug}-${Date.now()}`;
 
-  const rows = await sql`
-    INSERT INTO books (
-      slug, title, author, series, category, rating, year, hook,
-      cover_url, amazon_query, bookshop_query, batch_label, is_latest_batch, sort_position
-    ) VALUES (
-      ${slug}, ${title}, ${author}, ${series}, ${category}, ${rating}, ${year}, ${hook},
-      ${coverUrl}, ${amazonQuery}, ${bookshopQuery},
-      ${markLatest || freshBatch ? LATEST_ADDITIONS_LABEL : null},
-      ${markLatest || freshBatch},
-      ${0}
-    )
-    RETURNING id
-  `;
+  const id = await insertBook({
+    slug,
+    title,
+    author,
+    series,
+    category,
+    rating,
+    year,
+    hook,
+    coverUrl,
+    amazonQuery,
+    bookshopQuery,
+    batchLabel: markLatest || freshBatch ? LATEST_ADDITIONS_LABEL : null,
+    isLatestBatch: markLatest || freshBatch,
+    zekesNote,
+  });
 
-  revalidatePath("/");
-  revalidatePath("/admin");
-  revalidatePath("/authors");
-  revalidatePath("/authors/[slug]", "page");
-  revalidatePath("/authors", "layout");
-  revalidatePath("/sitemap.xml");
-  return NextResponse.json({ ok: true, id: Number(rows[0].id), slug });
+  revalidateCatalog();
+  await pingIndexNow(bookChangeIndexNowPaths(authorSlug(author)));
+  return NextResponse.json({ ok: true, id, slug });
 }
 
 export async function PATCH(request: Request) {
@@ -93,20 +112,37 @@ export async function PATCH(request: Request) {
   if (!Number.isInteger(id)) return jsonError("Book id is required.");
 
   const sql = getSql();
+  const authorPageSlug = await lookupAuthorSlug(id);
   if (typeof body?.isLatestBatch === "boolean") {
-    await sql`
-      UPDATE books
-      SET is_latest_batch = ${body.isLatestBatch},
-          batch_label = ${body.isLatestBatch ? LATEST_ADDITIONS_LABEL : null}
-      WHERE id = ${id}
-    `;
+    const flags = await getBooksColumnFlags();
+    try {
+      if (flags.updatedAt) {
+        await sql`
+          UPDATE books
+          SET is_latest_batch = ${body.isLatestBatch},
+              batch_label = ${body.isLatestBatch ? LATEST_ADDITIONS_LABEL : null},
+              updated_at = NOW()
+          WHERE id = ${id}
+        `;
+      } else {
+        await sql`
+          UPDATE books
+          SET is_latest_batch = ${body.isLatestBatch},
+              batch_label = ${body.isLatestBatch ? LATEST_ADDITIONS_LABEL : null}
+          WHERE id = ${id}
+        `;
+      }
+    } catch {
+      await sql`
+        UPDATE books
+        SET is_latest_batch = ${body.isLatestBatch},
+            batch_label = ${body.isLatestBatch ? LATEST_ADDITIONS_LABEL : null}
+        WHERE id = ${id}
+      `;
+    }
   }
-  revalidatePath("/");
-  revalidatePath("/admin");
-  revalidatePath("/authors");
-  revalidatePath("/authors/[slug]", "page");
-  revalidatePath("/authors", "layout");
-  revalidatePath("/sitemap.xml");
+  revalidateCatalog();
+  await pingIndexNow(bookChangeIndexNowPaths(authorPageSlug));
   return NextResponse.json({ ok: true });
 }
 
@@ -120,12 +156,9 @@ export async function DELETE(request: Request) {
   if (!Number.isInteger(id)) return jsonError("Book id is required.");
 
   const sql = getSql();
+  const authorPageSlug = await lookupAuthorSlug(id);
   await sql`DELETE FROM books WHERE id = ${id}`;
-  revalidatePath("/");
-  revalidatePath("/admin");
-  revalidatePath("/authors");
-  revalidatePath("/authors/[slug]", "page");
-  revalidatePath("/authors", "layout");
-  revalidatePath("/sitemap.xml");
+  revalidateCatalog();
+  await pingIndexNow(bookChangeIndexNowPaths(authorPageSlug));
   return NextResponse.json({ ok: true });
 }

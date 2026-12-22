@@ -62,7 +62,28 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   };
 }
 
-export function aboutJsonLd() {
+export function aboutJsonLd(about?: {
+  curatorName: string;
+  curatorBio: string;
+  sameAsUrls: string[];
+  updatedAt: string;
+}) {
+  const curatorName = about?.curatorName || 'Mark "Zeke" Newhall';
+  const curatorBio =
+    about?.curatorBio ||
+    'BestCrimeReads.com is curated by Mark "Zeke" Newhall, a longtime editor who has personally read every book on the site.';
+  const sameAs = about?.sameAsUrls?.filter(Boolean) ?? [];
+  const person: Record<string, unknown> = {
+    "@type": "Person",
+    "@id": `${SITE_URL}/about#curator`,
+    name: curatorName,
+    jobTitle: "Curator",
+    description: curatorBio.replace(/\s+/g, " ").trim(),
+    url: absoluteUrl("/about"),
+    worksFor: { "@id": `${SITE_URL}/#organization` },
+  };
+  if (sameAs.length > 0) person.sameAs = sameAs;
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -71,6 +92,21 @@ export function aboutJsonLd() {
         { name: "About", path: "/about" },
       ]),
       {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: absoluteUrl("/"),
+        name: SITE_NAME,
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: absoluteUrl("/"),
+        founder: { "@id": `${SITE_URL}/about#curator` },
+        employee: { "@id": `${SITE_URL}/about#curator` },
+      },
+      {
         "@type": "AboutPage",
         "@id": `${SITE_URL}/about#page`,
         url: absoluteUrl("/about"),
@@ -78,7 +114,11 @@ export function aboutJsonLd() {
         description:
           "BestCrimeReads.com is a personally curated catalog of crime, mystery, detective, and noir novels rated 4.5 stars or better. Every book has been read by the site's curator.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/about#curator` },
+        author: { "@id": `${SITE_URL}/about#curator` },
+        dateModified: about?.updatedAt || "2026-12-22",
       },
+      person,
     ],
   };
 }

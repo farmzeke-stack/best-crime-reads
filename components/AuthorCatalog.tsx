@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AuthModal } from "@/components/AuthModal";
 import { BookCard } from "@/components/BookCard";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -17,6 +18,7 @@ export function AuthorCatalog({
   initialReadBookIds,
   relatedAuthors,
   totalBooks,
+  intro,
 }: {
   authorName: string;
   authorHref: string;
@@ -26,27 +28,16 @@ export function AuthorCatalog({
   initialReadBookIds: number[];
   relatedAuthors: { name: string; slug: string; bookCount: number }[];
   totalBooks: number;
+  intro: ReactNode;
 }) {
   const session = useCatalogSession(initialUser, initialReadBookIds);
-  const bookCount = groups.reduce((sum, group) => sum + group.books.length, 0);
 
   return (
     <>
       <SiteHeader user={session.user} onSignIn={session.openSignIn} onSignOut={session.logout} />
       <main className="shelf-canvas">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-gold mb-2">
-            <a href="/authors" className="hover:text-walnut">
-              Authors
-            </a>
-            <span className="text-walnut/40"> / </span>
-            {authorName}
-          </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-walnut">Best {authorName} Books</h1>
-          <p className="mt-3 text-sm sm:text-base text-espresso/80 max-w-3xl leading-relaxed">
-            {bookCount} personally curated {authorName} novels rated 4.5 stars or better. Series titles are grouped so
-            you can follow reading order by publication year.
-          </p>
+          {intro}
           <p className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
             <a href="/authors" className="text-walnut hover:text-gold">
               ← All featured authors

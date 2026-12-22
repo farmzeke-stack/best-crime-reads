@@ -29,6 +29,7 @@ type BookDraft = {
   isLatestBatch: boolean;
   batchLabel: string;
   sortPosition: string;
+  zekesNote: string;
 };
 
 function draftFromBook(book: Book): BookDraft {
@@ -46,6 +47,7 @@ function draftFromBook(book: Book): BookDraft {
     isLatestBatch: book.isLatestBatch,
     batchLabel: book.batchLabel || "",
     sortPosition: String(book.sortPosition ?? 0),
+    zekesNote: book.zekesNote || "",
   };
 }
 
@@ -149,6 +151,7 @@ export function AdminApp({
       rating: Number(form.get("rating")),
       year: Number(form.get("year")),
       hook: form.get("hook"),
+      zekesNote: form.get("zekesNote"),
       coverUrl: form.get("coverUrl"),
       amazonQuery: form.get("amazonQuery"),
       bookshopQuery: form.get("bookshopQuery"),
@@ -183,6 +186,7 @@ export function AdminApp({
         rating: Number(editDraft.rating),
         year: Number(editDraft.year),
         hook: editDraft.hook,
+        zekesNote: editDraft.zekesNote,
         coverUrl: editDraft.coverUrl,
         amazonQuery: editDraft.amazonQuery,
         bookshopQuery: editDraft.bookshopQuery,
@@ -265,18 +269,37 @@ export function AdminApp({
 
   return (
     <div className="min-h-screen bg-cream text-espresso">
-      <header className="bg-walnut text-cream px-4 sm:px-6 py-4 flex items-center justify-between">
+      <header className="bg-walnut text-cream px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <p className="font-serif text-xl font-bold">BestCrimeReads Admin</p>
           <p className="text-xs text-cream/70">Signed in as {adminName}</p>
         </div>
-        <a href="/" className="text-sm text-gold hover:underline">
-          Back to shelves
-        </a>
+        <nav className="flex flex-wrap gap-4 text-sm">
+          <a href="/admin/about" className="text-gold hover:underline">
+            Edit About Page
+          </a>
+          <a href="/" className="text-sm text-gold hover:underline">
+            Back to shelves
+          </a>
+        </nav>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-10">
         {message && <p className="text-sm bg-parchment border border-walnut/10 rounded px-4 py-3">{message}</p>}
+
+        <section className="bg-white rounded-lg border border-walnut/10 p-6">
+          <h2 className="font-serif text-2xl font-bold text-walnut mb-3">About Page &amp; SEO</h2>
+          <p className="text-sm text-espresso/70 mb-4">
+            Edit the public curator page, add sameAs profile URLs, and paste Google Search Console or Bing Webmaster
+            verification codes.
+          </p>
+          <a
+            href="/admin/about"
+            className="inline-flex px-4 py-2 rounded bg-gold text-espresso text-sm font-semibold"
+          >
+            Edit About Page
+          </a>
+        </section>
 
         <section className="bg-white rounded-lg border border-walnut/10 p-6">
           <h2 className="font-serif text-2xl font-bold text-walnut mb-3">Shuffle Book Order</h2>
@@ -313,6 +336,14 @@ export function AdminApp({
               </p>
             </div>
             <textarea name="hook" required placeholder="Hook / description" className="sm:col-span-2 px-3 py-2 rounded border border-walnut/15 text-sm min-h-24" />
+            <label className="sm:col-span-2 text-xs font-semibold text-walnut">
+              Zeke&apos;s Note
+              <textarea
+                name="zekesNote"
+                placeholder="Optional personal note on why this book earned a spot on the shelf..."
+                className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso min-h-20"
+              />
+            </label>
             <label className="text-sm flex items-center gap-2">
               <input type="checkbox" name="isLatestBatch" defaultChecked />
               Mark as {LATEST_ADDITIONS_LABEL}
@@ -610,6 +641,15 @@ export function AdminApp({
                   value={editDraft.hook}
                   onChange={(event) => setEditDraft({ ...editDraft, hook: event.target.value })}
                   className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso min-h-28"
+                />
+              </label>
+              <label className="text-xs font-semibold text-walnut sm:col-span-2">
+                Zeke&apos;s Note
+                <textarea
+                  value={editDraft.zekesNote}
+                  onChange={(event) => setEditDraft({ ...editDraft, zekesNote: event.target.value })}
+                  placeholder="Optional personal note on why this book earned a spot on the shelf..."
+                  className="mt-1 w-full px-3 py-2 rounded border border-walnut/15 text-sm font-normal text-espresso min-h-24"
                 />
               </label>
               <label className="text-xs font-semibold text-walnut">

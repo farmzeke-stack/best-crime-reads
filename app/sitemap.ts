@@ -1,5 +1,12 @@
 import type { MetadataRoute } from "next";
 import { featuredAuthors } from "@/lib/authors";
+import {
+  CATALOG_FALLBACK_DATE,
+  PRIVACY_LAST_MODIFIED,
+  getAboutLastModified,
+  getAuthorLastModified,
+  getCatalogLastModified,
+} from "@/lib/freshness";
 import { getBooks } from "@/lib/seed";
 import { absoluteUrl } from "@/lib/site";
 
@@ -9,27 +16,34 @@ type SitemapEntry = {
   path: string;
   changeFrequency: NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
   priority: number;
+  lastModified: Date;
 };
-
-const staticPages: SitemapEntry[] = [
-  { path: "/", changeFrequency: "daily", priority: 1 },
-  { path: "/about", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/authors", changeFrequency: "weekly", priority: 0.7 },
-  { path: "/privacy.html", changeFrequency: "yearly", priority: 0.3 },
-];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const books = await getBooks();
-  const lastModified = new Date();
-  const authorPages: SitemapEntry[] = featuredAuthors(books).map((author) => ({
-    path: `/authors/${author.slug}`,
-    changeFrequency: "weekly",
-    priority: 0.5,
-  }));
+  const catalogLastModified = (await getCatalogLastModified()) || CATALOG_FALLBACK_DATE;
+  const aboutLastModified = await getAboutLastModified();
+  const authors = featuredAuthors(books);
+
+  const staticPages: SitemapEntry[] = [
+    { path: "/", changeFrequency: "daily", priority: 1, lastModified: catalogLastModified },
+    { path: "/about", changeFrequency: "monthly", priority: 0.6, lastModified: aboutLastModified },
+    { path: "/authors", changeFrequency: "weekly", priority: 0.7, lastModified: catalogLastModified },
+    { path: "/privacy.html", changeFrequency: "yearly", priority: 0.3, lastModified: PRIVACY_LAST_MODIFIED },
+  ];
+
+  const authorPages: SitemapEntry[] = await Promise.all(
+    authors.map(async (author) => ({
+      path: `/authors/${author.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+      lastModified: await getAuthorLastModified(author.name, author.books),
+    })),
+  );
 
   return [...staticPages, ...authorPages].map((page) => ({
     url: absoluteUrl(page.path),
-    lastModified,
+    lastModified: page.lastModified,
     changeFrequency: page.changeFrequency,
     priority: page.priority,
   }));

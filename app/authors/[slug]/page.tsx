@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuthorCatalog } from "@/components/AuthorCatalog";
+import { AuthorReadingOrder } from "@/components/AuthorReadingOrder";
 import {
+  authorAnswerFirstSummary,
   featuredAuthors,
   getFeaturedAuthor,
   groupAuthorBooksBySeries,
@@ -9,6 +11,7 @@ import {
   sortAuthorBooks,
 } from "@/lib/authors";
 import { getCatalogContext } from "@/lib/catalog";
+import { getAuthorLastModified } from "@/lib/freshness";
 import { authorPageJsonLd } from "@/lib/jsonld";
 import { getBooks } from "@/lib/seed";
 import { SITE_NAME } from "@/lib/site";
@@ -59,6 +62,8 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
 
   const orderedBooks = sortAuthorBooks(author.books);
   const groups = groupAuthorBooksBySeries(author.books);
+  const summary = authorAnswerFirstSummary(author.name, author.books);
+  const lastUpdated = await getAuthorLastModified(author.name, author.books);
 
   return (
     <>
@@ -81,6 +86,14 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
           bookCount,
         }))}
         totalBooks={books.length}
+        intro={
+          <AuthorReadingOrder
+            authorName={author.name}
+            summary={summary}
+            books={author.books}
+            lastUpdated={lastUpdated}
+          />
+        }
       />
     </>
   );

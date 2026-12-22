@@ -16,6 +16,9 @@ export type Book = {
   isLatestBatch: boolean;
   sortPosition: number;
   batchLabel: string | null;
+  zekesNote: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
 };
 
 export type SiteSettings = {

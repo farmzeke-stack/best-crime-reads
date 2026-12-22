@@ -1,9 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { authorSlug } from "@/lib/authors";
 import { getBookById, parseBookUpdate, updateBookById } from "@/lib/books";
 import { hasDatabaseUrl } from "@/lib/db";
 import { dbUnavailable, jsonError } from "@/lib/http";
+import { bookChangeIndexNowPaths, pingIndexNow } from "@/lib/indexnow";
 import { ensureSeeded } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
@@ -49,5 +51,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   revalidatePath("/authors/[slug]", "page");
   revalidatePath("/authors", "layout");
   revalidatePath("/sitemap.xml");
+  await pingIndexNow(bookChangeIndexNowPaths(authorSlug(book.author)));
   return NextResponse.json({ ok: true, book });
 }

@@ -115,7 +115,7 @@ export function HomeApp({
             <div className="mt-8 flex justify-center">
               <button
                 onClick={showLatest}
-                className="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors"
+                className="px-6 py-3 rounded-md bg-white hover:bg-cream text-walnut font-semibold text-sm shadow-lg transition-colors border border-walnut/15"
               >
                 {LATEST_ADDITIONS_LABEL}
               </button>
@@ -148,6 +148,12 @@ export function HomeApp({
                 >
                   Suggest an Author
                 </button>
+                <a
+                  href="/recommended-sites"
+                  className="self-start px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cream text-walnut border border-walnut/15 hover:bg-white"
+                >
+                  Recommended Crime Sites
+                </a>
               </div>
             </div>
 

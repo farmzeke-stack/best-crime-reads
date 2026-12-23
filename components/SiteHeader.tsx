@@ -81,14 +81,14 @@ export function SiteHeader({
           {onLatest ? (
             <button
               onClick={onLatest}
-              className="xl:hidden px-2.5 py-1.5 rounded-md bg-gold text-espresso text-[11px] font-semibold whitespace-nowrap"
+              className="xl:hidden px-2.5 py-1.5 rounded-md border border-walnut/20 text-walnut text-[11px] font-semibold whitespace-nowrap"
             >
               {LATEST_ADDITIONS_LABEL}
             </button>
           ) : (
             <a
               href="/?latest=1"
-              className="xl:hidden px-2.5 py-1.5 rounded-md bg-gold text-espresso text-[11px] font-semibold whitespace-nowrap"
+              className="xl:hidden px-2.5 py-1.5 rounded-md border border-walnut/20 text-walnut text-[11px] font-semibold whitespace-nowrap"
             >
               {LATEST_ADDITIONS_LABEL}
             </a>

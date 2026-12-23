@@ -112,13 +112,19 @@ export function HomeApp({
               <br className="hidden md:inline" />
               waste a night on a <span className="whitespace-nowrap">3-star thriller.</span>
             </p>
-            <div className="mt-8 flex justify-center">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <button
                 onClick={showLatest}
                 className="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors"
               >
                 {LATEST_ADDITIONS_LABEL}
               </button>
+              <a
+                href="#dispatch"
+                className="px-6 py-3 rounded-md bg-white hover:bg-cream text-walnut font-semibold text-sm shadow-lg transition-colors border border-walnut/15"
+              >
+                Email Updates
+              </a>
             </div>
           </div>
         </div>

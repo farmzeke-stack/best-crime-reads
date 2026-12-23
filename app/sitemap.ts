@@ -7,6 +7,7 @@ import {
   getAuthorLastModified,
   getCatalogLastModified,
 } from "@/lib/freshness";
+import { RECOMMENDED_SITES_LAST_MODIFIED, RECOMMENDED_SITES_PATH } from "@/lib/recommended-sites";
 import { getBooks } from "@/lib/seed";
 import { absoluteUrl } from "@/lib/site";
 
@@ -29,6 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/", changeFrequency: "daily", priority: 1, lastModified: catalogLastModified },
     { path: "/about", changeFrequency: "monthly", priority: 0.6, lastModified: aboutLastModified },
     { path: "/authors", changeFrequency: "weekly", priority: 0.7, lastModified: catalogLastModified },
+    {
+      path: RECOMMENDED_SITES_PATH,
+      changeFrequency: "monthly",
+      priority: 0.6,
+      lastModified: RECOMMENDED_SITES_LAST_MODIFIED,
+    },
     { path: "/privacy.html", changeFrequency: "yearly", priority: 0.3, lastModified: PRIVACY_LAST_MODIFIED },
   ];
 

@@ -148,6 +148,12 @@ export function HomeApp({
                 >
                   Suggest an Author
                 </button>
+                <a
+                  href="/recommended-sites"
+                  className="self-start px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cream text-walnut border border-walnut/15 hover:bg-white"
+                >
+                  Recommended Crime Sites
+                </a>
               </div>
             </div>
 

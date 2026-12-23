@@ -123,6 +123,30 @@ export function aboutJsonLd(about?: {
   };
 }
 
+export function recommendedSitesJsonLd(sites: { name: string; url: string; description: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: "Recommended Crime Sites", path: "/recommended-sites" },
+      ]),
+      {
+        "@type": "ItemList",
+        name: "Recommended crime, mystery, and detective websites",
+        numberOfItems: sites.length,
+        itemListElement: sites.map((site, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: site.url,
+          name: site.name,
+          description: site.description,
+        })),
+      },
+    ],
+  };
+}
+
 export function authorsIndexJsonLd(authors: { name: string; slug: string; bookCount: number }[]) {
   return {
     "@context": "https://schema.org",

@@ -93,6 +93,12 @@ export function SiteHeader({
               {LATEST_ADDITIONS_LABEL}
             </a>
           )}
+          <a
+            href="/#dispatch"
+            className="xl:hidden px-2.5 py-1.5 rounded-md border border-walnut/20 bg-white text-black hover:bg-cream text-[11px] font-semibold whitespace-nowrap"
+          >
+            Email Updates
+          </a>
           {user ? (
             <div className="relative">
               <button

@@ -121,7 +121,7 @@ export function HomeApp({
               </button>
               <a
                 href="#dispatch"
-                className="px-6 py-3 rounded-md bg-white hover:bg-cream text-walnut font-semibold text-sm shadow-lg transition-colors border border-walnut/15"
+                className="px-6 py-3 rounded-md bg-gold hover:bg-amber-600 text-espresso font-semibold text-sm shadow-lg transition-colors"
               >
                 Email Updates
               </a>

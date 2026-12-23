@@ -65,7 +65,7 @@ export function SiteHeader({
             About
           </a>
         </nav>
-        <div className="flex items-center gap-2 ml-auto xl:ml-0">
+        <div className="flex flex-wrap items-center justify-end gap-2 ml-auto xl:ml-0 min-w-0 max-w-full">
           <a
             href="/authors"
             className="xl:hidden px-2.5 py-1.5 rounded-md border border-walnut/20 text-walnut text-[11px] font-semibold whitespace-nowrap"
@@ -93,6 +93,12 @@ export function SiteHeader({
               {LATEST_ADDITIONS_LABEL}
             </a>
           )}
+          <a
+            href="/#dispatch"
+            className="xl:hidden px-2.5 py-1.5 rounded-md border border-walnut/20 bg-white text-black hover:bg-cream text-[11px] font-semibold whitespace-nowrap"
+          >
+            Email Updates
+          </a>
           {user ? (
             <div className="relative">
               <button

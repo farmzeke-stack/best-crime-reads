@@ -18,12 +18,6 @@ export const recommendedSites: RecommendedSite[] = [
       "Novel Suspects is a Hachette mystery and thriller site with reading lists, excerpts, author features, and recommendations tied to new releases and screen adaptations. Readers can browse series guides and monthly picks when looking for the next crime novel.",
   },
   {
-    name: "Cozy Mystery List",
-    url: "https://cozy-mystery.com/",
-    description:
-      "Cozy Mystery List is a long-running guide to cozy mystery authors, chronological series lists, new releases, and themed reading such as culinary, cat, and holiday mysteries. The site also covers cozy-leaning television and film for readers who prefer lighter puzzles set in familiar communities.",
-  },
-  {
     name: "Criminal Element",
     url: "https://www.criminalelement.com/",
     description:
